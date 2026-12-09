@@ -1,0 +1,2366 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="author" content="Lê Hoàng Hải">
+<title>Kho ôn tập lớp 11A5 — Vật lí · Lịch sử · Công nghệ</title>
+<style>
+:root{
+  --bg:#060609;--card:#111118;--card-2:#171722;--line:rgba(255,255,255,.11);
+  --ink:#f8fafc;--muted:#9ca3af;--sunset:linear-gradient(135deg,#FF512F,#F09819);
+  --accent:#f43f5e;--accent-2:#38bdf8;--accent-glow:rgba(244,63,94,.24);
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  background:var(--bg);color:var(--ink);line-height:1.58;overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+svg.ico{width:16px;height:16px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+svg.ico-lg{width:22px;height:22px}
+.hidden{display:none!important}
+
+/* === PAGE IN / OUT & STAGGER ANIMATIONS === */
+@keyframes pageIn{
+  from{opacity:0;transform:translate3d(0,18px,0) scale(.988)}
+  to{opacity:1;transform:translate3d(0,0,0) scale(1)}
+}
+@keyframes pageOut{
+  from{opacity:1;transform:translate3d(0,0,0) scale(1)}
+  to{opacity:0;transform:translate3d(0,-14px,0) scale(.988)}
+}
+@keyframes popIn{
+  from{opacity:0;transform:scale(.95)}
+  to{opacity:1;transform:scale(1)}
+}
+@keyframes spinConic{to{transform:rotate(360deg)}}
+@keyframes veilSweep{
+  0%{opacity:0;transform:translate3d(-100%,0,0)}
+  45%{opacity:.85;transform:translate3d(0,0,0)}
+  100%{opacity:0;transform:translate3d(100%,0,0)}
+}
+@keyframes pulseRing{
+  0%{transform:scale(.92);opacity:.85}
+  70%{transform:scale(1.55);opacity:0}
+  100%{transform:scale(1.55);opacity:0}
+}
+@keyframes toastIn{
+  from{opacity:0;transform:translate3d(0,14px,0)}
+  to{opacity:1;transform:translate3d(0,0,0)}
+}
+.anim-in{animation:pageIn .42s var(--ease) both;will-change:transform,opacity}
+.anim-out{animation:pageOut .2s ease-in forwards;will-change:transform,opacity;pointer-events:none}
+.anim-pop{animation:popIn .26s var(--ease) both;will-change:transform,opacity}
+.stagger-1{animation:pageIn .42s var(--ease) .04s both}
+.stagger-2{animation:pageIn .42s var(--ease) .1s both}
+.stagger-3{animation:pageIn .42s var(--ease) .16s both}
+.stagger-4{animation:pageIn .42s var(--ease) .22s both}
+
+.transition-veil{
+  position:fixed;inset:0;z-index:45;pointer-events:none;opacity:0;
+  background:linear-gradient(90deg,transparent,var(--accent-glow),transparent);
+}
+.transition-veil.active{animation:veilSweep .46s var(--ease) both}
+
+/* === 1. GLOBAL VIDEO BACKGROUND === */
+.bg-stage{position:fixed;inset:0;z-index:0;background:#000;overflow:hidden;pointer-events:none}
+.bg-stage video{width:100%;height:100%;object-fit:cover;transform:scale(1.05);will-change:transform}
+.bg-dimmer{
+  position:fixed;inset:0;background:rgba(0,0,0,.1);
+  backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+  transition:background .4s ease;
+}
+.bg-dimmer.portal-mode{background:rgba(5,5,8,.92);backdrop-filter:none;-webkit-backdrop-filter:none}
+
+/* Subject-Specific Ambient Backdrop Layers */
+.theme-backdrop{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .45s ease}
+.theme-backdrop.show{opacity:1}
+.bg-phys{
+  background:
+    radial-gradient(circle at 82% 16%,rgba(244,63,94,.16),transparent 42%),
+    radial-gradient(circle at 14% 82%,rgba(56,189,248,.13),transparent 44%),
+    linear-gradient(rgba(56,189,248,.045) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(56,189,248,.045) 1px,transparent 1px);
+  background-size:100% 100%,100% 100%,32px 32px,32px 32px;
+}
+.bg-hist{
+  background:
+    radial-gradient(circle at 80% 18%,rgba(245,158,11,.17),transparent 45%),
+    radial-gradient(circle at 18% 82%,rgba(180,83,9,.16),transparent 46%),
+    repeating-radial-gradient(circle at 50% 50%,rgba(245,158,11,.035) 0,rgba(245,158,11,.035) 1px,transparent 1px,transparent 44px);
+}
+.bg-tech{
+  background:
+    radial-gradient(circle at 85% 15%,rgba(6,182,212,.17),transparent 44%),
+    radial-gradient(circle at 15% 85%,rgba(245,158,11,.11),transparent 42%),
+    linear-gradient(rgba(6,182,212,.06) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(6,182,212,.06) 1px,transparent 1px),
+    linear-gradient(rgba(6,182,212,.025) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(6,182,212,.025) 1px,transparent 1px);
+  background-size:100% 100%,100% 100%,64px 64px,64px 64px,16px 16px,16px 16px;
+}
+
+/* === 2. SPLIT-CARD LOGIN SCREEN === */
+.login-wrap{
+  position:relative;z-index:10;min-height:100vh;
+  display:flex;align-items:center;justify-content:center;padding:16px;
+}
+.login-card{
+  width:100%;max-width:1040px;min-height:650px;
+  background:#fff;color:#111827;border:1px solid #e5e7eb;
+  border-radius:2.5rem;box-shadow:0 30px 80px rgba(0,0,0,.65);
+  display:flex;flex-direction:row;padding:14px;gap:14px;
+}
+.login-left{
+  position:relative;width:45%;min-height:100%;background:#0c0c0e;
+  border-radius:2rem;overflow:hidden;flex-shrink:0;
+}
+.login-left video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.login-left-ui{
+  position:relative;z-index:2;height:100%;padding:24px;
+  display:flex;flex-direction:column;justify-content:space-between;color:#fff;
+}
+.pill-glass{
+  display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border-radius:999px;
+  background:rgba(255,255,255,.16);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border:1px solid rgba(255,255,255,.26);font-size:11px;font-weight:700;letter-spacing:.08em;
+}
+.left-caption{
+  background:rgba(12,12,14,.44);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border:1px solid rgba(255,255,255,.16);border-radius:1.35rem;padding:16px;
+}
+.left-caption .tag{font-size:10px;font-weight:800;letter-spacing:.12em;color:#fcd34d}
+.left-caption h2{font-size:20px;font-weight:800;margin:3px 0 4px;line-height:1.25}
+.left-caption p{font-size:12px;color:rgba(255,255,255,.88)}
+.left-caption .foot{
+  margin-top:10px;padding-top:9px;border-top:1px solid rgba(255,255,255,.15);
+  display:flex;justify-content:space-between;font-size:11px;color:rgba(255,255,255,.85);
+}
+
+.login-right{
+  position:relative;width:55%;padding:26px 38px;border-radius:2rem;
+  display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;
+}
+.sunset-orb{
+  position:absolute;top:-48px;left:-48px;width:256px;height:256px;border-radius:50%;
+  background:var(--sunset);filter:blur(80px);opacity:.2;pointer-events:none;
+}
+.login-head{text-align:center;margin-bottom:16px;position:relative;z-index:2}
+.login-head h1{font-size:40px;font-weight:600;letter-spacing:-.03em;color:#111827;line-height:1.12}
+.login-head p{font-size:14px;color:#6b7280;margin-top:4px}
+
+.role-tabs{
+  position:relative;z-index:2;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;
+  background:#f3f4f6;border:1px solid #e5e7eb;padding:5px;border-radius:1rem;margin-bottom:12px;
+}
+.role-tab{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:9px 6px;border-radius:.75rem;font-size:12px;font-weight:700;color:#6b7280;
+  transition:background .2s ease,color .2s ease,transform .18s var(--ease);
+}
+.role-tab:hover{color:#111827}
+.role-tab.active{background:#fff;color:#111827;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+
+.role-info{
+  position:relative;z-index:2;padding:11px 14px;border-radius:1rem;
+  background:#f0f9ff;border:1px solid #bae6fd;margin-bottom:14px;
+  transition:background .25s ease,border-color .25s ease;
+}
+.role-info.teacher{background:#fffbeb;border-color:#fde68a}
+.role-info.dev{background:#faf5ff;border-color:#e9d5ff}
+.role-info b{display:flex;align-items:center;gap:6px;font-size:12px;color:#0f172a}
+.role-info span{display:block;font-size:11px;color:#4b5563;margin-top:3px;line-height:1.45}
+
+.social-stack{position:relative;z-index:2;display:flex;flex-direction:column;gap:9px}
+.social-btn{
+  width:100%;display:flex;align-items:center;justify-content:space-between;
+  background:#f9fafb;border:1px solid #e5e7eb;border-radius:1.25rem;padding:15px 16px;
+  font-size:14px;font-weight:600;color:#1f2937;
+  transition:background .2s ease,border-color .2s ease;
+}
+.social-btn:hover{background:#f3f4f6;border-color:#d1d5db}
+.social-btn .left{display:flex;align-items:center;gap:12px}
+.social-btn .arr{color:#9ca3af;transition:transform .2s var(--ease),color .2s ease}
+.social-btn:hover .arr{color:#111827;transform:translateX(3px)}
+
+.or-divider{position:relative;z-index:2;display:flex;align-items:center;gap:12px;margin:13px 0}
+.or-divider i{flex:1;height:1px;background:linear-gradient(90deg,transparent,#d1d5db)}
+.or-divider i:last-child{background:linear-gradient(270deg,transparent,#d1d5db)}
+.or-divider span{font-size:10px;font-weight:700;letter-spacing:.2em;color:#9ca3af;text-transform:uppercase}
+
+.input-group{
+  position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:#f9fafb;border:1px solid #e5e7eb;border-radius:1.25rem;padding:8px;
+  transition:background .2s ease,border-color .2s ease;
+}
+.input-group:focus-within{background:#fff;border-color:#111827}
+.input-fields{flex:1;padding-left:8px;min-width:0}
+.input-fields label{display:block;font-size:11px;font-weight:600;color:#6b7280}
+.input-fields input{
+  width:100%;border:0;background:transparent;font-size:14px;font-weight:600;color:#111827;outline:none;
+}
+.input-fields input::placeholder{color:#9ca3af;font-weight:500}
+.sub-fields{display:flex;gap:8px;margin-top:6px;padding-top:6px;border-top:1px solid #e5e7eb}
+.sub-fields input{font-size:12px}
+
+.conic-wrap{position:relative;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;flex-shrink:0}
+.conic-glow{
+  position:absolute;inset:-4px;border-radius:50%;
+  background:conic-gradient(#00c6ff,#0072ff,#ff007a,#ff8a00,#00c6ff);
+  filter:blur(10px);opacity:.22;transition:opacity .25s ease;pointer-events:none;will-change:transform,opacity;
+}
+.conic-ring{
+  position:absolute;inset:0;border-radius:50%;
+  background:conic-gradient(#00c6ff,#0072ff,#ff007a,#ff8a00,#00c6ff);will-change:transform;
+}
+.conic-wrap:hover .conic-ring,.conic-wrap:hover .conic-glow{animation:spinConic 1.5s linear infinite}
+.conic-wrap:hover .conic-glow{opacity:1}
+.conic-btn{
+  position:relative;z-index:2;width:46px;height:46px;border-radius:50%;
+  background:#000;color:#fff;display:grid;place-items:center;
+  box-shadow:inset 0 2px 5px rgba(255,255,255,.25),0 4px 12px rgba(0,0,0,.4);
+}
+.conic-btn svg{transition:transform .2s var(--ease)}
+.conic-wrap:hover .conic-btn svg{transform:translateX(2px)}
+
+.login-err{color:#e11d48;font-size:12px;font-weight:600;margin-top:8px;padding-left:6px}
+.login-foot{position:relative;z-index:2;text-align:center;font-size:13px;color:#6b7280;padding-top:14px}
+.sunset-link{font-weight:700;background:var(--sunset);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* === 3. STUDY PORTAL SHELL === */
+.portal{position:relative;z-index:10;min-height:100vh;display:flex;flex-direction:column}
+.topbar{
+  position:sticky;top:0;z-index:30;background:rgba(10,10,15,.88);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);
+}
+.topbar-inner{
+  max-width:1240px;margin:0 auto;padding:10px 16px;
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;
+}
+.brand-btn{display:flex;align-items:center;gap:10px;text-align:left}
+.brand-logo{
+  width:36px;height:36px;border-radius:11px;background:var(--sunset);
+  display:grid;place-items:center;font-weight:900;font-size:13px;color:#fff;
+}
+.nav-pills{
+  display:flex;gap:4px;background:rgba(255,255,255,.05);padding:4px;
+  border-radius:14px;border:1px solid var(--line);overflow-x:auto;max-width:100%;
+}
+.nav-pill{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:7px 13px;border-radius:10px;font-size:12px;font-weight:700;color:#cbd5e1;
+  white-space:nowrap;transition:background .2s ease,color .2s ease,transform .18s var(--ease);
+}
+.nav-pill:hover{color:#fff;background:rgba(255,255,255,.09)}
+.nav-pill.active{background:#fff;color:#0f172a;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+
+.user-actions{display:flex;align-items:center;gap:8px}
+.chip{
+  display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:11px;
+  background:rgba(255,255,255,.08);border:1px solid var(--line);font-size:12px;font-weight:600;
+}
+.dot{width:8px;height:8px;border-radius:50%;background:#38bdf8}
+.dot.teacher{background:#fbbf24}
+.dot.dev{background:#c084fc}
+.role-tag{font-size:10px;font-weight:800;padding:2px 6px;border-radius:6px;background:rgba(255,255,255,.14)}
+.btn-key{
+  display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:11px;
+  background:rgba(16,185,129,.16);border:1px solid rgba(52,211,153,.35);color:#6ee7b7;font-size:12px;font-weight:700;
+}
+.btn-exit{
+  display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:11px;
+  background:rgba(244,63,94,.16);border:1px solid rgba(251,113,133,.35);color:#fda4af;font-size:12px;font-weight:700;
+}
+
+.main-wrap{flex:1;max-width:1240px;width:100%;margin:0 auto;padding:22px 16px 56px}
+.panel{
+  background:rgba(16,16,23,.92);border:1px solid var(--line);border-radius:1.5rem;padding:22px;margin-bottom:16px;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+}
+/* Subject-Distinct Panel Accents */
+.panel.theme-phys{background:linear-gradient(155deg,rgba(24,14,24,.94),rgba(12,15,24,.95));border-color:rgba(244,63,94,.28)}
+.panel.theme-hist{background:linear-gradient(155deg,rgba(28,21,13,.94),rgba(17,14,11,.95));border-color:rgba(245,158,11,.32)}
+.panel.theme-tech{background:linear-gradient(155deg,rgba(10,24,36,.94),rgba(10,16,26,.95));border-color:rgba(6,182,212,.32)}
+
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.sub-card{
+  background:rgba(17,17,24,.94);border:1px solid var(--line);border-radius:1.5rem;padding:22px;
+  display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;
+  transition:transform .25s var(--ease),border-color .25s ease,box-shadow .25s ease;will-change:transform;
+}
+.sub-card:hover{transform:translateY(-4px);border-color:rgba(255,255,255,.28);box-shadow:0 18px 38px rgba(0,0,0,.45)}
+.icon-box{
+  width:46px;height:46px;border-radius:14px;display:grid;place-items:center;
+  border:1px solid rgba(255,255,255,.14);
+}
+.prog-bar{height:7px;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden;margin-top:6px}
+.prog-bar i{display:block;height:100%;background:var(--sunset);transition:width .35s var(--ease)}
+
+.btn-solid{
+  width:100%;margin-top:16px;padding:11px 16px;border-radius:12px;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  font-size:12px;font-weight:800;color:#fff;background:var(--accent);
+  transition:transform .16s ease,opacity .16s ease;
+}
+.btn-solid:hover{opacity:.92;transform:translateY(-1px)}
+
+/* Interactive Subject Simulation Canvas Card */
+.sim-box{
+  border-radius:1.35rem;border:1px solid var(--line);background:rgba(6,8,13,.88);
+  padding:16px;margin-bottom:16px;position:relative;overflow:hidden;
+}
+.sim-canvas{width:100%;height:190px;display:block;border-radius:12px;background:rgba(0,0,0,.35)}
+.sim-controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;font-size:12px}
+.sim-pill{
+  padding:6px 11px;border-radius:9px;font-size:11px;font-weight:700;
+  background:rgba(255,255,255,.07);border:1px solid var(--line);color:#cbd5e1;transition:all .18s ease;
+}
+.sim-pill.active{background:var(--accent);border-color:transparent;color:#fff}
+.sim-slider{accent-color:var(--accent);vertical-align:middle}
+
+/* History Interactive Map & Timeline */
+.hist-timeline{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:12px}
+.tl-node{
+  padding:10px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(245,158,11,.2);
+  text-align:left;transition:all .2s var(--ease);
+}
+.tl-node:hover,.tl-node.active{background:rgba(245,158,11,.16);border-color:#fbbf24;transform:translateY(-2px)}
+.tl-node b{display:block;font-size:13px;color:#fcd34d}
+.tl-node span{display:block;font-size:11px;color:#d1d5db;margin-top:2px}
+.map-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:14px;align-items:center;margin-top:12px}
+.sea-svg{width:100%;height:230px;background:rgba(12,10,8,.7);border-radius:14px;border:1px solid rgba(245,158,11,.2)}
+.sea-region{cursor:pointer;transition:opacity .2s ease,transform .2s ease}
+.sea-region:hover{opacity:.9}
+
+/* Workspace Tabs & MCQ */
+.ws-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.ws-tab{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:9px 14px;border-radius:11px;font-size:12px;font-weight:700;
+  background:rgba(255,255,255,.06);color:#d1d5db;transition:background .18s ease,color .18s ease,transform .16s ease;
+}
+.ws-tab:hover{background:rgba(255,255,255,.11)}
+.ws-tab.active{background:var(--accent);color:#fff}
+
+.search-inp{
+  width:100%;margin-top:12px;padding:10px 14px;border-radius:12px;
+  background:rgba(255,255,255,.06);border:1px solid var(--line);
+  font-size:13px;color:#fff;outline:none;
+}
+.search-inp:focus{border-color:rgba(255,255,255,.35)}
+
+.mcq-layout{display:grid;grid-template-columns:1.8fr 1fr;gap:16px}
+.opt-btn{
+  width:100%;text-align:left;padding:13px 15px;margin-top:9px;border-radius:13px;
+  background:rgba(255,255,255,.05);border:1px solid var(--line);color:#f1f5f9;
+  display:flex;align-items:flex-start;gap:11px;font-size:14px;
+  transition:transform .16s var(--ease),background .16s ease,border-color .16s ease;
+}
+.opt-btn:hover{background:rgba(255,255,255,.1);transform:translateX(3px)}
+.opt-btn.correct{background:rgba(16,185,129,.18);border-color:#34d399;color:#a7f3d0;font-weight:700}
+.opt-btn.wrong{background:rgba(244,63,94,.18);border-color:#fb7185;color:#fecdd3}
+.opt-key{
+  width:26px;height:26px;border-radius:8px;background:rgba(255,255,255,.1);
+  display:grid;place-items:center;font-size:12px;font-weight:800;flex-shrink:0;
+}
+.explain-box{
+  margin-top:14px;padding:13px 15px;border-radius:13px;font-size:13px;
+  background:rgba(255,255,255,.06);border-left:3px solid #34d399;color:#e2e8f0;
+}
+.explain-box.bad{border-left-color:#fb7185}
+.palette{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;max-height:420px;overflow-y:auto;margin-top:10px}
+.pal-btn{
+  padding:7px 0;border-radius:8px;font-size:12px;font-weight:600;
+  background:rgba(255,255,255,.06);border:1px solid var(--line);color:#9ca3af;
+}
+.pal-btn.ok{background:rgba(16,185,129,.22);border-color:rgba(52,211,153,.4);color:#6ee7b7}
+.pal-btn.no{background:rgba(244,63,94,.22);border-color:rgba(251,113,133,.4);color:#fda4af}
+.pal-btn.cur{outline:2px solid #fff;color:#fff}
+
+.tf-row{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px 14px;margin-top:8px;border-radius:12px;
+  background:rgba(255,255,255,.04);border:1px solid var(--line);font-size:13px;
+}
+.tf-row.ok{border-color:rgba(52,211,153,.45);background:rgba(16,185,129,.12)}
+.tf-row.no{border-color:rgba(251,113,133,.45);background:rgba(244,63,94,.12)}
+.tf-btns{display:flex;gap:6px;flex-shrink:0}
+.tf-btn{
+  padding:6px 12px;border-radius:9px;font-size:12px;font-weight:700;
+  background:rgba(255,255,255,.08);border:1px solid var(--line);
+}
+.tf-btn.on-t{background:#059669;border-color:#34d399;color:#fff}
+.tf-btn.on-f{background:#e11d48;border-color:#fb7185;color:#fff}
+
+.flip-stage{perspective:1000px;max-width:620px;margin:12px auto}
+.flip-inner{
+  position:relative;width:100%;min-height:200px;transform-style:preserve-3d;
+  transition:transform .46s var(--ease);cursor:pointer;will-change:transform;
+}
+.flip-inner.flipped{transform:rotateY(180deg)}
+.flip-side{
+  position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  border-radius:1.35rem;padding:24px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;
+  background:linear-gradient(145deg,#1e1e26,#131318);border:1px solid rgba(255,255,255,.15);
+}
+.flip-side.back{transform:rotateY(180deg);background:linear-gradient(145deg,#064e3b,#111827);border-color:rgba(52,211,153,.4)}
+
+.log-table{width:100%;border-collapse:collapse;font-size:12px}
+.log-table th,.log-table td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line)}
+.log-table th{color:#9ca3af;font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+.modal-bg{
+  position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.78);
+  backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:16px;
+}
+.modal-box{
+  background:#14141a;border:1px solid rgba(255,255,255,.16);border-radius:1.5rem;
+  max-width:780px;width:100%;max-height:82vh;display:flex;flex-direction:column;overflow:hidden;
+}
+.toast{
+  position:fixed;right:16px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:60;
+  padding:11px 16px;border-radius:12px;background:#18181f;border:1px solid rgba(255,255,255,.2);
+  color:#fff;font-size:12px;font-weight:700;box-shadow:0 12px 30px rgba(0,0,0,.55);
+  animation:toastIn .26s var(--ease) both;
+}
+.footer-bar{
+  border-top:1px solid var(--line);background:rgba(10,10,14,.92);
+  padding:14px 16px calc(14px + env(safe-area-inset-bottom));text-align:center;font-size:12px;color:#9ca3af;
+}
+
+@media(max-width:900px){
+  .login-card{flex-direction:column;min-height:auto;border-radius:2rem}
+  .login-left{width:100%;min-height:220px;border-radius:1.5rem}
+  .login-right{width:100%;padding:22px 18px}
+  .grid-3,.mcq-layout,.map-grid{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<div id="transition-veil" class="transition-veil"></div>
+
+<div class="bg-stage">
+  <video id="bg-vid-global" autoplay muted loop playsinline>
+    <source src="https://cdn.midjourney.com/video/71048e88-d8e6-470e-88ef-555c01eacb12/0.mp4" type="video/mp4">
+  </video>
+  <div id="bg-dimmer" class="bg-dimmer"></div>
+</div>
+<div id="theme-backdrop" class="theme-backdrop"></div>
+
+<!-- ==================== 1. SPLIT-CARD LOGIN SCREEN ==================== -->
+<div id="login-view" class="login-wrap">
+  <div class="login-card anim-in">
+    <div class="login-left">
+      <video id="bg-vid-card" autoplay muted loop playsinline>
+        <source src="https://cdn.midjourney.com/video/71048e88-d8e6-470e-88ef-555c01eacb12/0.mp4" type="video/mp4">
+      </video>
+      <div class="login-left-ui">
+        <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
+          <span class="pill-glass">LỚP 11A5 · HKI 2026–2027</span>
+          <span class="pill-glass">3 MÔN TÍCH HỢP</span>
+        </div>
+        <div class="left-caption">
+          <div class="tag">KHO ÔN TẬP LỚP 11A5</div>
+          <h2>Vật lí · Lịch sử · Công nghệ</h2>
+          <p>186 câu trắc nghiệm · 30 cụm Đúng/Sai (154 ý) · 11 chuyên đề tự luận · Mô phỏng trực quan.</p>
+          <div class="foot">
+            <span>CRE BY <strong style="color:#fff">LÊ HOÀNG HẢI</strong></span>
+            <span>PRO EDITION</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="login-right">
+      <div class="sunset-orb"></div>
+      <div>
+        <div class="login-head">
+          <h1>Welcome back</h1>
+          <p>Sign in to your account · Kho ôn tập lớp 11A5</p>
+        </div>
+
+        <!-- 3-Tier Role Tabs (Bespoke Vector Icons, No Emojis) -->
+        <div class="role-tabs">
+          <button type="button" class="role-tab active" id="rtab-student" onclick="setRole('student')">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+            <span>1. Học sinh</span>
+          </button>
+          <button type="button" class="role-tab" id="rtab-teacher" onclick="setRole('teacher')">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+            <span>2. Giáo viên</span>
+          </button>
+          <button type="button" class="role-tab" id="rtab-dev" onclick="setRole('dev')">
+            <svg class="ico" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            <span>3. Dev (Root)</span>
+          </button>
+        </div>
+
+        <!-- Role Description Banner (Removed "Điền mẫu" button) -->
+        <div class="role-info" id="role-box">
+          <b id="role-title">1. Tài khoản Học sinh (Lớp 11A5)</b>
+          <span id="role-desc">Luyện đề &amp; thi thử trọn bộ 3 môn. Hệ thống tự động ghi nhận thông tin thiết bị, trình duyệt và thời gian đăng nhập.</span>
+        </div>
+
+        <div class="social-stack">
+          <button type="button" class="social-btn" onclick="quickSocial('Google')">
+            <span class="left">
+              <svg width="20" height="20" viewBox="0 0 24 24">
+                <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/>
+                <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/>
+                <path fill="#FBBC05" d="M5.3 14.8c-.2-.7-.4-1.5-.4-2.3s.2-1.6.4-2.3L1.6 7.4C.6 9.4 0 11.6 0 14s.6 4.6 1.6 6.6l3.7-2.8z"/>
+                <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 20.9 7.4 24 12 24z"/>
+              </svg>
+              <span>Continue with Google</span>
+            </span>
+            <svg class="arr" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-7-7 7 7-7 7"/></svg>
+          </button>
+
+          <button type="button" class="social-btn" onclick="quickSocial('X')">
+            <span class="left">
+              <svg width="17" height="17" fill="#111827" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+              <span>Continue with X</span>
+            </span>
+            <svg class="arr" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-7-7 7 7-7 7"/></svg>
+          </button>
+        </div>
+
+        <div class="or-divider"><i></i><span>OR</span><i></i></div>
+
+        <form onsubmit="submitLogin(event)">
+          <div class="input-group">
+            <div class="input-fields">
+              <label for="inp-email">Email</label>
+              <input id="inp-email" type="email" required placeholder="Enter your email">
+              <div class="sub-fields">
+                <input id="inp-pass" type="password" required placeholder="Mật khẩu">
+                <input id="inp-name" type="text" placeholder="Họ và tên">
+              </div>
+            </div>
+            <div class="conic-wrap">
+              <div class="conic-glow"></div>
+              <div class="conic-ring"></div>
+              <button type="submit" class="conic-btn" title="Đăng nhập">
+                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-7-7 7 7-7 7"/></svg>
+              </button>
+            </div>
+          </div>
+          <div id="login-err" class="login-err hidden"></div>
+        </form>
+      </div>
+
+      <div class="login-foot">
+        Don't have an account? <button type="button" class="sunset-link" onclick="focusEmail()">Sign up</button>
+        <div style="font-size:11px;color:#9ca3af;margin-top:4px">Kho ôn tập lớp 11A5 · Cre bởi <strong style="color:#4b5563">Lê Hoàng Hải</strong></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 2. STUDY PORTAL APP ==================== -->
+<div id="portal-view" class="portal hidden">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button class="brand-btn" onclick="goSub('home')">
+        <div class="brand-logo">11A5</div>
+        <div>
+          <div style="font-size:14px;font-weight:800;color:#fff">Kho ôn tập lớp 11A5</div>
+          <div style="font-size:11px;color:#9ca3af">Cre bởi <strong style="color:#e5e7eb">Lê Hoàng Hải</strong></div>
+        </div>
+      </button>
+
+      <nav class="nav-pills">
+        <button class="nav-pill active" id="nav-home" onclick="goSub('home')">
+          <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span>Cổng 11A5</span>
+        </button>
+        <button class="nav-pill" id="nav-phys" onclick="goSub('phys')">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M2 12c2.5-6 5.5-6 8 0s5.5 6 8 0 4-3 4 0"/></svg>
+          <span>Vật lí 11 (76)</span>
+        </button>
+        <button class="nav-pill" id="nav-hist" onclick="goSub('hist')">
+          <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+          <span>Lịch sử 11 (40)</span>
+        </button>
+        <button class="nav-pill" id="nav-tech" onclick="goSub('tech')">
+          <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Công nghệ 11 (70)</span>
+        </button>
+        <button class="nav-pill hidden" id="nav-admin" onclick="goSub('admin')">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span>Log HS & Phân quyền</span>
+        </button>
+      </nav>
+
+      <div class="user-actions">
+        <button id="btn-key" class="btn-key hidden" onclick="openKeys()">
+          <svg class="ico" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>
+          <span>Đáp án</span>
+        </button>
+        <div class="chip">
+          <span id="u-dot" class="dot"></span>
+          <span id="u-name">Học sinh</span>
+          <span id="u-tag" class="role-tag">STUDENT</span>
+        </div>
+        <button class="btn-exit" onclick="doLogout()">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          <span>Thoát</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="app-main" class="main-wrap"></main>
+
+  <footer class="footer-bar">
+    <strong>Kho ôn tập lớp 11A5</strong> · Ôn tập HKI Vật lí 11 – Lịch sử 11 – Công nghệ 11 · Cre bởi <strong style="color:#fff">Lê Hoàng Hải</strong>
+  </footer>
+</div>
+
+<!-- QUICK ANSWER KEY MODAL -->
+<div id="key-modal" class="modal-bg hidden" onclick="if(event.target===this)closeKeys()">
+  <div class="modal-box anim-pop">
+    <div style="padding:16px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center">
+      <div>
+        <div style="font-size:10px;font-weight:800;color:#34d399;letter-spacing:.1em">ĐẶC QUYỀN GIÁO VIÊN & DEV</div>
+        <strong style="font-size:16px">Bảng Tra Cứu Nhanh Đáp Án (186 Câu Trắc Nghiệm)</strong>
+      </div>
+      <button onclick="closeKeys()" style="width:32px;height:32px;border-radius:9px;background:rgba(255,255,255,.1);display:grid;place-items:center">
+        <svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div style="padding:12px 20px;border-bottom:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap">
+      <button onclick="renderKeys('phys')" class="ws-tab active" id="ktab-phys">Vật lí 11 (76)</button>
+      <button onclick="renderKeys('hist')" class="ws-tab" id="ktab-hist">Lịch sử 11 (40)</button>
+      <button onclick="renderKeys('tech')" class="ws-tab" id="ktab-tech">Công nghệ 11 (70)</button>
+    </div>
+    <div id="key-grid" style="padding:18px 20px;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px"></div>
+  </div>
+</div>
+
+<script>
+const ROLES = {
+  student: {
+    email: 'hocsinh.11a5@edu.vn', pass: '11a5', name: 'Học sinh Lớp 11A5', role: 'student', tag: 'HỌC SINH',
+    title: '1. Tài khoản Học sinh (Lớp 11A5)',
+    desc: 'Luyện đề & thi thử trọn bộ 3 môn. Hệ thống tự động ghi nhận thông tin thiết bị, trình duyệt và thời gian đăng nhập.'
+  },
+  teacher: {
+    email: 'giaovien@11a5.edu.vn', pass: 'gv11a5', name: 'Giáo viên Lớp 11A5', role: 'teacher', tag: 'GIÁO VIÊN',
+    title: '2. Tài khoản Giáo viên (Quản lý Lớp)',
+    desc: 'Mở khóa bảng tra cứu nhanh đáp án toàn bộ 186 câu trắc nghiệm, xem và xuất nhật ký thiết bị học sinh.'
+  },
+  dev: {
+    email: 'lehoanghai.dev@11a5.edu.vn', pass: 'dev11a5', name: 'Lê Hoàng Hải (Dev Root)', role: 'dev', tag: 'DEV · ROOT',
+    title: '3. Tài khoản Dev — Quyền Tối Cao Nhất (Root)',
+    desc: 'Toàn quyền hệ thống: Mở khóa bảng đáp án nhanh, kiểm soát toàn bộ dữ liệu và xóa nhật ký thiết bị đăng nhập.'
+  }
+};
+
+let selRole = 'student';
+let user = null;
+let curSub = 'home';
+let confirmClearLogs = false;
+let activeRaf = null;
+
+function stopActiveCanvas() {
+  if (activeRaf) {
+    cancelAnimationFrame(activeRaf);
+    activeRaf = null;
+  }
+}
+
+function triggerVeil() {
+  const v = document.getElementById('transition-veil');
+  v.classList.remove('active');
+  void v.offsetWidth;
+  v.classList.add('active');
+}
+
+function toast(msg) {
+  const old = document.querySelector('.toast');
+  if (old) old.remove();
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 2600);
+}
+
+function focusEmail() {
+  const inp = document.getElementById('inp-email');
+  inp.focus();
+  toast('Nhập email và mật khẩu để truy cập hệ thống 11A5');
+}
+
+function setRole(r) {
+  selRole = r;
+  ['student', 'teacher', 'dev'].forEach(k => {
+    document.getElementById('rtab-' + k).classList.toggle('active', k === r);
+  });
+  const box = document.getElementById('role-box');
+  box.className = 'role-info ' + (r === 'student' ? '' : r);
+  document.getElementById('role-title').textContent = ROLES[r].title;
+  document.getElementById('role-desc').textContent = ROLES[r].desc;
+  document.getElementById('login-err').classList.add('hidden');
+}
+
+function getTelemetry() {
+  const ua = navigator.userAgent || '';
+  const os = /Windows NT 10/.test(ua) ? 'Windows 10/11'
+    : /Windows/.test(ua) ? 'Windows'
+    : /iPhone|iPad|iPod/.test(ua) ? 'iOS / iPadOS'
+    : /Mac OS X/.test(ua) ? 'macOS'
+    : /Android/.test(ua) ? 'Android'
+    : /Linux/.test(ua) ? 'Linux' : 'Khác';
+  const browser = /Edg\//.test(ua) ? 'Microsoft Edge'
+    : /Chrome\//.test(ua) ? 'Google Chrome'
+    : /Safari\//.test(ua) ? 'Apple Safari'
+    : /Firefox\//.test(ua) ? 'Mozilla Firefox' : 'Trình duyệt khác';
+  const device = /iPad|Tablet/i.test(ua) ? 'Tablet' : (/Mobi|Android|iPhone/i.test(ua) ? 'Mobile' : 'Desktop / Laptop');
+  const now = new Date();
+  return {
+    id: 'HS-' + Date.now().toString(36).toUpperCase(),
+    time: now.toLocaleString('vi-VN', { hour12: false }),
+    device, os, browser,
+    screen: `${screen.width}×${screen.height}`,
+    viewport: `${innerWidth}×${innerHeight}`,
+    lang: navigator.language || 'vi-VN',
+    tz: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Ho_Chi_Minh',
+    cores: navigator.hardwareConcurrency ? navigator.hardwareConcurrency + ' luồng' : 'N/A',
+    ua
+  };
+}
+
+function logStudentSession(u) {
+  const info = getTelemetry();
+  const logs = JSON.parse(localStorage.getItem('11a5_student_logs') || '[]');
+  logs.unshift({ ...info, name: u.name, email: u.email });
+  localStorage.setItem('11a5_student_logs', JSON.stringify(logs.slice(0, 200)));
+}
+
+function submitLogin(e) {
+  e.preventDefault();
+  const email = document.getElementById('inp-email').value.trim().toLowerCase();
+  const pass = document.getElementById('inp-pass').value.trim();
+  const custom = document.getElementById('inp-name').value.trim();
+  const err = document.getElementById('login-err');
+
+  if (selRole === 'dev') {
+    if (email !== ROLES.dev.email || pass !== ROLES.dev.pass) {
+      err.textContent = 'Sai thông tin xác thực Dev! Kiểm tra lại Email & Mật khẩu Dev.';
+      err.classList.remove('hidden');
+      return;
+    }
+    user = { ...ROLES.dev, name: custom || ROLES.dev.name };
+  } else if (selRole === 'teacher') {
+    if (email !== ROLES.teacher.email || pass !== ROLES.teacher.pass) {
+      err.textContent = 'Sai thông tin Giáo viên! Kiểm tra lại Email & Mật khẩu Giáo viên.';
+      err.classList.remove('hidden');
+      return;
+    }
+    user = { ...ROLES.teacher, name: custom || ROLES.teacher.name };
+  } else {
+    if (pass !== ROLES.student.pass && pass !== '123456') {
+      err.textContent = 'Email hoặc mật khẩu Học sinh không chính xác. Vui lòng sử dụng tài khoản được cấp.';
+      err.classList.remove('hidden');
+      return;
+    }
+    user = { ...ROLES.student, email, name: custom || (email === ROLES.student.email ? ROLES.student.name : email.split('@')[0]) };
+    logStudentSession(user);
+  }
+  openPortal();
+}
+
+function quickSocial(provider) {
+  const err = document.getElementById('login-err');
+  err.textContent = `Đăng nhập qua ${provider} yêu cầu xác thực bằng Email và Mật khẩu đã được cấp cho tài khoản ${ROLES[selRole].tag}.`;
+  err.classList.remove('hidden');
+  document.getElementById('inp-email').focus();
+}
+
+function openPortal() {
+  const loginCard = document.querySelector('.login-card');
+  if (loginCard) loginCard.classList.add('anim-out');
+  triggerVeil();
+  setTimeout(() => {
+    if (loginCard) loginCard.classList.remove('anim-out');
+    document.getElementById('login-view').classList.add('hidden');
+    document.getElementById('portal-view').classList.remove('hidden');
+    document.getElementById('bg-dimmer').classList.add('portal-mode');
+    document.getElementById('bg-vid-global').pause();
+    document.getElementById('bg-vid-card').pause();
+
+    document.getElementById('u-name').textContent = user.name;
+    document.getElementById('u-tag').textContent = user.tag;
+    document.getElementById('u-dot').className = 'dot ' + (user.role === 'student' ? '' : user.role);
+
+    const isPriv = user.role === 'teacher' || user.role === 'dev';
+    document.getElementById('nav-admin').classList.toggle('hidden', !isPriv);
+    document.getElementById('btn-key').classList.toggle('hidden', !isPriv);
+    goSub('home', true);
+  }, 190);
+}
+
+function doLogout() {
+  stopActiveCanvas();
+  triggerVeil();
+  const main = document.getElementById('app-main');
+  if (main.firstElementChild) main.firstElementChild.classList.add('anim-out');
+  setTimeout(() => {
+    user = null;
+    confirmClearLogs = false;
+    document.getElementById('theme-backdrop').className = 'theme-backdrop';
+    document.getElementById('portal-view').classList.add('hidden');
+    document.getElementById('login-view').classList.remove('hidden');
+    document.getElementById('bg-dimmer').classList.remove('portal-mode');
+    document.getElementById('bg-vid-global').play().catch(() => {});
+    document.getElementById('bg-vid-card').play().catch(() => {});
+  }, 190);
+}
+
+const SUBJECT_DATA = {
+  phys: {
+    name: 'Vật lí 11',
+    color: 'rose',
+    badge: 'CHƯƠNG 1 & 2 · DAO ĐỘNG & SÓNG',
+    desc: 'Trọn bộ 76 câu trắc nghiệm nhiều lựa chọn & 17 cụm Đúng/Sai chuẩn ký hiệu Vật lí 11.',
+    mcqs: [
+      { q: 'Câu 1. Một vật dao động điều hòa theo phương trình x = A cos(ωt + φ). Đại lượng x được gọi là', o: ['tần số của dao động.', 'pha của dao động tại thời điểm t.', 'li độ của dao động.', 'chu kì của dao động.'], a: 2, e: 'x là li độ của vật tại thời điểm t.' },
+      { q: 'Câu 2. Một chất điểm M chuyển động đều trên một đường tròn, bán kính R, tốc độ góc ω. Hình chiếu của M trên đường kính biến thiên điều hoà có', o: ['biên độ là R.', 'biên độ là 2R.', 'pha ban đầu là ωt.', 'độ dài quỹ đạo là 4R.'], a: 0, e: 'Biên độ dao động điều hòa bằng bán kính quỹ đạo tròn A = R.' },
+      { q: 'Câu 3. Hình chiếu của một chất điểm chuyển động tròn đều lên một đường kính của quỹ đạo có chuyển động là dao động điều hòa. Phát biểu nào sau đây sai?', o: ['Tần số góc của dao động điều hòa bằng tốc độ góc của chuyển động tròn đều.', 'Tốc độ cực đại của dao động điều hòa bằng tốc độ dài của chuyển động tròn đều.', 'Chu kì của vật dao động điều hoà luôn bằng 2 lần chu kì của chuyển động tròn đều.', 'Biên độ của dao động điều hòa bằng bán kính của chuyển động tròn đều.'], a: 2, e: 'Chu kì dao động điều hòa bằng đúng chu kì chuyển động tròn đều (T = 2π/ω).' },
+      { q: 'Câu 4. Đồ thị biểu diễn sự phụ thuộc của li độ x vào thời gian của một vật dao động điều hòa (P là biên âm, R là biên dương kế tiếp). Đoạn PR trên trục thời gian t biểu thị', o: ['một phần hai chu kì.', 'hai lần tần số.', 'một phần hai tần số.', 'hai lần chu kì.'], a: 0, e: 'Thời gian đi từ biên âm P đến biên dương R gần nhất là nửa chu kì (T/2).' },
+      { q: 'Câu 5. Một vật dao động điều hòa với phương trình x = 3cos(2πt + π/3) (cm, s). Chọn câu đúng.', o: ['Chọn mốc thời gian là lúc li độ 3 cm và bắt đầu chuyển động theo chiều âm.', 'Chọn mốc thời gian là lúc li độ 1,5 cm và bắt đầu chuyển động theo chiều âm.', 'Chọn mốc thời gian là lúc li độ 3 cm và bắt đầu chuyển động theo chiều dương.', 'Chọn mốc thời gian là lúc li độ 1,5 cm và bắt đầu chuyển động theo chiều dương.'], a: 1, e: 'Tại t = 0: x₀ = 3cos(π/3) = 1,5 cm; pha ban đầu φ = +π/3 > 0 nên v₀ < 0 (chuyển động theo chiều âm).' },
+      { q: 'Câu 6. Độ lệch cực đại so với vị trí cân bằng gọi là', o: ['li độ.', 'tần số.', 'biên độ.', 'pha ban đầu.'], a: 2, e: 'Biên độ A là độ lệch cực đại của vật so với vị trí cân bằng.' },
+      { q: 'Câu 7. Trong dao động điều hòa, số lần dao động được lặp lại trong một đơn vị thời gian được gọi là', o: ['tần số.', 'tần số góc.', 'chu kì.', 'pha ban đầu.'], a: 0, e: 'Tần số f là số dao động toàn phần thực hiện được trong một giây.' },
+      { q: 'Câu 8. Chu kì dao động là', o: ['thời gian chuyển động của vật.', 'thời gian vật thực hiện một dao động toàn phần.', 'số dao động toàn phần mà vật thực hiện được.', 'số dao động toàn phần mà vật thực hiện trong một giây.'], a: 1, e: 'Chu kì T là khoảng thời gian ngắn nhất trạng thái dao động lặp lại như cũ (1 dao động toàn phần).' },
+      { q: 'Câu 9. Đơn vị của tần số dao động trong hệ đơn vị SI là', o: ['Hz.', 's.', 'cm.', 'm.'], a: 0, e: 'Trong hệ SI, tần số có đơn vị là Héc (Hz).' },
+      { q: 'Câu 10. Đồ thị li độ – thời gian của hai dao động thành phần x₁ và x₂ đều đi qua gốc tọa độ O theo chiều dương tại t = 0 và có cùng chu kì. Từ đồ thị ta có thể kết luận:', o: ['Hai dao động cùng pha', 'Dao động 1 sớm pha hơn dao động 2', 'Dao động 1 trễ pha hơn dao động 2', 'Hai dao động vuông pha'], a: 0, e: 'Hai dao động cùng tần số, cùng đạt cực đại và qua vị trí cân bằng cùng chiều tại một thời điểm nên cùng pha.' },
+      { q: 'Câu 11. Hai vật dao động điều hoà có li độ được biểu diễn trên đồ thị li độ – thời gian như Hình 1.1 (x₁ xuất phát tại biên âm, x₂ xuất phát tại VTCB theo chiều dương, cùng chu kì). Phát biểu nào mô tả đúng?', o: ['Hai vật dao động cùng tần số, cùng pha.', 'Hai vật dao động cùng tần số, vuông pha.', 'Hai vật dao động khác tần số, cùng pha.', 'Hai vật dao động khác tần số, vuông pha.'], a: 1, e: 'Hai đường đồ thị có cùng chu kì T nên cùng tần số, lệch nhau T/4 nên vuông pha (Δφ = π/2).' },
+      { q: 'Câu 12. Một chất điểm dao động điều hòa trên trục Ox. Vectơ gia tốc của chất điểm có', o: ['độ lớn cực đại ở vị trí biên, chiều luôn hướng ra biên.', 'độ lớn không đổi, chiều luôn hướng về vị trí cân bằng.', 'độ lớn tỉ lệ với độ lớn của li độ, chiều luôn hướng về vị trí cân bằng.', 'độ lớn cực tiểu khi qua vị trí cân bằng luôn cùng chiều với vectơ vận tốc.'], a: 2, e: 'Gia tốc a = −ω²x có độ lớn tỉ lệ thuận với |x| và luôn hướng về vị trí cân bằng.' },
+      { q: 'Câu 13. Một vật dao động điều hoà có phương trình li độ x = Acos(ωt + φ) trong đó A, ω, φ là những hằng số. Phương trình vận tốc của vật là', o: ['v = −ωAsin(ωt + π/2).', 'v = −ωAsin(ωt + φ).', 'v = −ωAcos(ωt + φ).', 'v = ωAcos(ωt + φ).'], a: 1, e: 'Đạo hàm của li độ theo thời gian: v = x′ = −ωAsin(ωt + φ).' },
+      { q: 'Câu 14. Chọn câu sai. Một vật dao động điều hòa trên trục Ox. Vận tốc của vật', o: ['bằng không khi vật ở hai biên.', 'biến thiên điều hòa theo thời gian.', 'là hàm bậc nhất của thời gian.', 'có độ lớn cực đại khi vật qua vị trí cân bằng.'], a: 2, e: 'Vận tốc là hàm điều hòa (sin/cos) theo thời gian, không phải hàm bậc nhất.' },
+      { q: 'Câu 15. Trong dao động điều hoà thì li độ, vận tốc và gia tốc là những đại lượng biến đổi điều hoà theo thời gian và cùng', o: ['biên độ.', 'pha ban đầu.', 'chu kì.', 'pha dao động.'], a: 2, e: 'x, v, a biến thiên điều hòa cùng tần số góc ω, tần số f và chu kì T.' },
+      { q: 'Câu 16. Phương trình li độ của dao động điều hòa là x = Acos(ωt + φ), giá trị cực đại của gia tốc là', o: ['a_max = ω²A.', 'a_max = 2ω²A.', 'a_max = −ω²A.', 'a_max = ω²A².'], a: 0, e: 'Giá trị cực đại của gia tốc là a_max = ω²A (tại biên âm).' },
+      { q: 'Câu 17. Chọn hệ thức đúng liên hệ giữa x, A, v, ω trong dao động điều hòa', o: ['v² = ω²(x² − A²)', 'v² = ω²(A² − x²)', 'x² = A² + v²/ω²', 'A² = v² + x²/ω²'], a: 1, e: 'Từ A² = x² + v²/ω² suy ra v² = ω²(A² − x²).' },
+      { q: 'Câu 18. Khi một vật dao động điều hòa, chuyển động của vật từ vị trí biên về vị trí cân bằng là chuyển động', o: ['nhanh dần.', 'nhanh dần đều.', 'chậm dần.', 'chậm dần đều.'], a: 0, e: 'Tốc độ tăng từ 0 lên ωA nhưng gia tốc biến thiên nên là chuyển động nhanh dần (không đều).' },
+      { q: 'Câu 19. Một vật dao động điều hòa, chuyển động của vật từ vị trí cân bằng đến vị trí biên là chuyển động', o: ['nhanh dần.', 'chậm dần đều.', 'chậm dần.', 'nhanh dần đều.'], a: 2, e: 'Tốc độ giảm từ ωA về 0 nên là chuyển động chậm dần.' },
+      { q: 'Câu 20. Một vật dao động điều hòa theo phương trình x = Acos(ωt + φ). Gia tốc của vật được tính bằng công thức', o: ['a = ω²x.', 'a = ωx.', 'a = −ω²x.', 'a = −ωx.'], a: 2, e: 'Hệ thức liên hệ giữa gia tốc và li độ: a = −ω²x.' },
+      { q: 'Câu 21. Trong dao động điều hoà của con lắc lò xo, cơ năng của con lắc', o: ['tỉ lệ nghịch với biên độ dao động.', 'bằng động năng của vật nặng khi qua vị trí biên.', 'bằng thế năng của vật nặng khi qua vị trí cân bằng.', 'bằng tổng động năng và thế năng của vật khi qua một vị trí bất kì.'], a: 3, e: 'Cơ năng W = W_đ + W_t tại mọi vị trí bất kì.' },
+      { q: 'Câu 22. Cơ năng của một vật dao động điều hòa', o: ['bằng động năng của vật khi vật tới vị trí cân bằng.', 'tăng gấp đôi khi biên độ dao động của vật tăng gấp đôi.', 'biến thiên tuần hoàn theo thời gian với chu kì bằng chu kì dao động của vật.', 'biến thiên tuần hoàn theo thời gian với chu kì bằng một nửa chu kì dao động của vật.'], a: 0, e: 'Tại VTCB, W_t = 0 nên cơ năng bằng động năng cực đại.' },
+      { q: 'Câu 23. Khi nói về năng lượng của vật dao động điều hòa, phát biểu nào sau đây đúng?', o: ['Khi động năng của vật tăng thì thế năng của vật tăng.', 'Khi vật chuyển động về vị trí cân bằng thì thế năng của vật tăng.', 'Khi vật chuyển động qua vị trí cân bằng thì động năng của vật bằng không.', 'Khi vật chuyển động từ vị trí cân bằng ra vị trí biên thì động năng của vật giảm.'], a: 3, e: 'Từ VTCB ra biên, tốc độ giảm nên động năng giảm dần về 0.' },
+      { q: 'Câu 24. Một con lắc lò xo đang dao động điều hòa theo phương thẳng đứng. Mốc thế năng ở vị trí cân bằng. Khi nói về cơ năng của con lắc, phát biểu nào sau đây sai?', o: ['Cơ năng của con lắc tỉ lệ với biên độ dao động.', 'Cơ năng của con lắc bằng thế năng cực đại của con lắc.', 'Cơ năng của con lắc bằng động năng cực đại của con lắc.', 'Cơ năng của con lắc bằng tổng động năng và thế năng của con lắc ở vị trí bất kì.'], a: 0, e: 'Cơ năng W = ½kA² tỉ lệ với bình phương biên độ (A²), không phải tỉ lệ bậc nhất với A.' },
+      { q: 'Câu 25. Một con lắc lò xo dao động điều hòa. Cơ năng dao động tỉ lệ', o: ['với biên độ.', 'với bình phương biên độ.', 'nghịch với biên độ.', 'nghịch với bình phương biên độ.'], a: 1, e: 'W = ½kA² = ½mω²A² → tỉ lệ thuận với A².' },
+      { q: 'Câu 26. Một con lắc lò xo gồm một vật nhỏ khối lượng m và lò xo có độ cứng k. Con lắc dao động điều hòa với tần số góc là', o: ['√(k/m).', '2π√(k/m).', '√(m/k).', '2π√(m/k).'], a: 0, e: 'Tần số góc con lắc lò xo: ω = √(k/m).' },
+      { q: 'Câu 27. Ở nơi có gia tốc trọng trường g, con lắc đơn có dây treo dài l, dao động điều hoà với chu kì là', o: ['√(g/l).', '2π√(g/l).', '√(l/g).', '2π√(l/g).'], a: 3, e: 'Chu kì con lắc đơn: T = 2π√(l/g).' },
+      { q: 'Câu 28. Một con lắc lò xo gồm vật nhỏ và lò xo nhẹ có độ cứng k, đang dao động điều hòa. Mốc thế năng tại vị trí cân bằng. Biểu thức thế năng của con lắc ở li độ x là', o: ['2kx².', 'kx²/2.', 'kx/2.', '2kx.'], a: 1, e: 'Thế năng đàn hồi của con lắc lò xo: W_t = ½kx².' },
+      { q: 'Câu 29. Một chất điểm có khối lượng m đang dao động điều hòa. Khi chất điểm có vận tốc v thì động năng của nó là', o: ['mv².', 'mv²/2.', 'vm².', 'vm²/2.'], a: 1, e: 'Động năng W_đ = ½mv².' },
+      { q: 'Câu 30. Công thức nào sau đây dùng để tính cơ năng của vật dao động điều hòa?', o: ['½mω²x².', '½mω²A².', '½mωA².', '½mω(A² − x²).'], a: 1, e: 'Cơ năng W = ½mω²A².' },
+      { q: 'Câu 31. Động năng cực đại được xác định bởi công thức', o: ['W_đmax = ½mω²A²', 'W_đmax = ½mωA²', 'W_đmax = ½m²ω²A', 'W_đmax = ½m²ωA²'], a: 0, e: 'W_đmax = ½mv_max² = ½mω²A².' },
+      { q: 'Câu 32. Theo định luật bảo toàn năng lượng, nếu bỏ qua ma sát thì động năng của vật', o: ['sẽ mất đi và hình thành thế năng của vật và ngược lại.', 'không mất đi mà chuyển dần thành thế năng của vật và ngược lại.', 'sẽ mất đi mà không chuyển thành thế năng của vật.', 'sẽ mất đi và hình thành thế năng của vật.'], a: 1, e: 'Động năng và thế năng chuyển hóa qua lại cho nhau, tổng cơ năng được bảo toàn.' },
+      { q: 'Câu 33. Đồ thị biến thiên của thế năng theo li độ x khác với đồ thị biến thiên của động năng theo li độ x như thế nào?', o: ['Đồ thị biến thiên của thế năng theo li độ x là một đường parabol với bề lõm hướng lên, còn đồ thị biến thiên của động năng theo li độ x nhưng với bề lõm hướng xuống.', 'Đồ thị biến thiên của thế năng theo li độ x là một đường parabol với bề lõm hướng xuống, còn đồ thị biến thiên của động năng theo li độ x nhưng với bề lõm hướng lên.', 'Đồ thị biến thiên của thế năng theo li độ x là một đường thẳng, còn đồ thị biến thiên của động năng theo li độ x là một đường cong.', 'Đồ thị biến thiên của thế năng theo li độ x là một đường cong, còn đồ thị biến thiên của động năng theo li độ x là một đường thẳng.'], a: 0, e: 'W_t = ½kx² (bề lõm hướng lên); W_đ = W − ½kx² (bề lõm hướng xuống).' },
+      { q: 'Câu 34. Trong dao động điều hoà, .......(1)....... giữa động năng và thế năng của vật, còn cơ năng, tức tổng động năng và thế năng thì .......(2)....... Điền các cụm từ thích hợp vào chỗ trống.', o: ['(1) có sự chuyển hoá qua lại, (2) không được bảo toàn.', '(1) không có sự chuyển hoá qua lại, (2) không được bảo toàn.', '(1) có sự chuyển hoá qua lại, (2) được bảo toàn.', '(1) không có sự chuyển hoá qua lại, (2) được bảo toàn.'], a: 2, e: 'Có sự chuyển hóa qua lại giữa động năng và thế năng, còn cơ năng được bảo toàn.' },
+      { q: 'Câu 35. Cho một vật dao động điều hòa với biên độ A dọc theo trục Ox và quanh gốc tọa độ O. Một đại lượng Y của vật phụ thuộc vào li độ x theo đồ thị có dạng một phần của đường parabol có đỉnh tại gốc O(0;0) và bề lõm hướng lên. Y là đại lượng nào?', o: ['Vận tốc của vật', 'Động năng của vật', 'Thế năng của vật.', 'Gia tốc của vật.'], a: 2, e: 'W_t = ½kx² có đồ thị là đường parabol đỉnh O(0,0), bề lõm hướng lên.' },
+      { q: 'Câu 36. Sóng cơ là', o: ['dao động của mọi điểm trong môi trường.', 'một dạng chuyển động đặc biệt của môi trường.', 'sự truyền chuyển động của các phần tử trong môi trường.', 'những biến dạng cơ lan truyền trong một môi trường đàn hồi.'], a: 3, e: 'Sóng cơ là những biến dạng cơ lan truyền trong một môi trường đàn hồi.' },
+      { q: 'Câu 37. Chọn phát biểu sai. Bước sóng là', o: ['khoảng cách giữa hai ngọn sóng liên tiếp.', 'quãng đường sóng truyền được trong một chu kì.', 'khoảng cách ngắn nhất giữa hai điểm trên cùng phương truyền sóng dao động cùng pha.', 'khoảng cách ngắn nhất giữa hai điểm trên cùng phương truyền sóng dao động ngược pha.'], a: 3, e: 'Khoảng cách ngắn nhất giữa hai điểm dao động ngược pha trên cùng phương truyền sóng là λ/2.' },
+      { q: 'Câu 38. Khi nói về sóng cơ, phát biểu nào sau đây sai?', o: ['Sóng cơ không truyền được trong chân không.', 'Quá trình truyền sóng cơ là quá trình truyền năng lượng.', 'Sóng cơ là dao động cơ lan truyền trong một môi trường.', 'Sóng cơ là quá trình lan truyền các phần tử vật chất trong một môi trường.'], a: 3, e: 'Các phần tử vật chất chỉ dao động tại chỗ quanh VTCB, không bị cuốn đi theo sóng.' },
+      { q: 'Câu 39. Gõ vào đầu thanh sắt, người áp tai vào đầu kia nghe thấy tiếng trước vì', o: ['âm đi đường vòng.', 'có giao thoa âm.', 'âm trong sắt to hơn.', 'âm truyền trong sắt nhanh hơn không khí.'], a: 3, e: 'Tốc độ truyền âm trong chất rắn (sắt) lớn hơn nhiều so với trong chất khí (không khí).' },
+      { q: 'Câu 40. Khi sóng cơ truyền đi, các phần tử môi trường', o: ['di chuyển theo hướng truyền sóng.', 'dao động tại chỗ quanh vị trí cân bằng.', 'truyền theo sóng.', 'dao động không có tính tuần hoàn.'], a: 1, e: 'Các phần tử môi trường dao động tại chỗ quanh vị trí cân bằng của chúng.' },
+      { q: 'Câu 41. Gọi v_r, v_l, v_k lần lượt là tốc độ truyền sóng cơ trong các môi trường rắn, lỏng, khí. Kết luận đúng là', o: ['v_r < v_l < v_k.', 'v_r < v_k < v_l.', 'v_r > v_l > v_k.', 'v_r > v_k > v_l.'], a: 2, e: 'Tốc độ truyền sóng cơ giảm dần từ rắn → lỏng → khí: v_r > v_l > v_k.' },
+      { q: 'Câu 42. Sóng cơ không truyền được trong', o: ['sắt.', 'nước.', 'không khí.', 'chân không.'], a: 3, e: 'Sóng cơ cần môi trường đàn hồi nên không truyền được trong chân không.' },
+      { q: 'Câu 43. Độ dịch chuyển lớn nhất của phần tử sóng khỏi vị trí cân bằng gọi là', o: ['bước sóng.', 'cường độ sóng.', 'biên độ sóng.', 'tốc độ truyền sóng.'], a: 2, e: 'Biên độ sóng A là độ dịch chuyển cực đại của phần tử sóng khỏi VTCB.' },
+      { q: 'Câu 44. Quãng đường sóng truyền đi được trong một chu kì gọi là', o: ['tần số sóng.', 'bước sóng.', 'cường độ sóng.', 'tốc độ truyền sóng.'], a: 1, e: 'Bước sóng λ = v·T là quãng đường sóng truyền trong một chu kì.' },
+      { q: 'Câu 45. Một sóng cơ có tần số f, truyền trên dây đàn hồi với tốc độ truyền sóng v và bước sóng λ. Hệ thức đúng là', o: ['v = λf.', 'v = f/λ.', 'v = λ/f.', 'v = 2πfλ.'], a: 0, e: 'Công thức liên hệ: v = λf.' },
+      { q: 'Câu 46. Chọn câu phát biểu đúng.', o: ['Sóng cơ truyền được trong các môi trường rắn, lỏng, khí.', 'Sóng ngang là sóng có các phần tử dao động theo phương nằm ngang.', 'Tai của con người có thể nghe được có tần số trong khoảng từ 16 Hz tới 2000 Hz.', 'Sóng dọc là sóng có các phần tử dao động theo phương vuông góc với phương truyền sóng.'], a: 0, e: 'Sóng cơ truyền được trong rắn, lỏng, khí (không truyền trong chân không).' },
+      { q: 'Câu 47. Một sóng âm lan truyền từ không khí vào nước thì', o: ['tần số thay đổi, bước sóng tăng lên.', 'chu kì không đổi, bước sóng tăng lên.', 'tần số không đổi, bước sóng giảm.', 'tần số thay đổi, bước sóng không đổi.'], a: 1, e: 'Khi truyền qua các môi trường, f và T không đổi; từ khí vào nước tốc độ v tăng nên λ = vT tăng.' },
+      { q: 'Câu 48. Sóng dọc là sóng có phương dao động', o: ['nằm ngang.', 'trùng với phương truyền sóng.', 'thẳng đứng.', 'vuông góc với phương truyền sóng.'], a: 1, e: 'Sóng dọc có phương dao động trùng với phương truyền sóng.' },
+      { q: 'Câu 49. Hãy chọn kết luận không đúng. Quá trình truyền sóng cơ là một quá trình', o: ['truyền năng lượng.', 'truyền pha dao động.', 'truyền trạng thái dao động.', 'truyền các phần tử vật chất.'], a: 3, e: 'Sóng cơ không truyền các phần tử vật chất đi theo sóng.' },
+      { q: 'Câu 50. Tai con người chỉ nghe được những âm có tần số', o: ['trên 20000 Hz.', 'từ 16 Hz đến 2000 Hz.', 'dưới 16 Hz.', 'từ 16 Hz đến 20000 Hz.'], a: 3, e: 'Vùng âm nghe được của tai người có tần số từ 16 Hz đến 20000 Hz.' },
+      { q: 'Câu 51. Trong cơn mưa dông, thấy sấm chớp trước rồi mới nghe tiếng sấm. Lí do là vì', o: ['sóng âm bị phản xạ.', 'tốc độ ánh sáng lớn hơn tốc độ âm thanh.', 'sóng âm bị hấp thụ.', 'tai người chậm.'], a: 1, e: 'Ánh sáng truyền với tốc độ ~3×10⁸ m/s, lớn hơn rất nhiều so với tốc độ âm thanh (~340 m/s).' },
+      { q: 'Câu 52. Để phân loại sóng ngang và sóng dọc người ta dựa vào', o: ['phương truyền sóng và tần số sóng.', 'năng lượng sóng và tốc độ truyền sóng.', 'tốc độ truyền sóng và bước sóng.', 'phương dao động và phương truyền sóng.'], a: 3, e: 'Dựa vào mối quan hệ giữa phương dao động của phần tử và phương truyền sóng.' },
+      { q: 'Câu 53. Sóng điện từ', o: ['là sóng dọc hoặc sóng ngang.', 'không truyền được trong chân không.', 'là điện từ trường lan truyền trong không gian.', 'có điện trường và từ trường tại một điểm luôn dao động cùng phương.'], a: 2, e: 'Sóng điện từ là điện từ trường lan truyền trong không gian.' },
+      { q: 'Câu 54. Sóng điện từ có bước sóng từ 0,38 µm đến 0,76 µm thuộc dải', o: ['tia X.', 'tia tử ngoại.', 'tia hồng ngoại.', 'ánh sáng nhìn thấy.'], a: 3, e: 'Dải bước sóng 0,38 µm – 0,76 µm là vùng ánh sáng nhìn thấy.' },
+      { q: 'Câu 55. Trong y tế, tia X được sử dụng để', o: ['sưởi ấm.', 'chụp hình xương.', 'dò kim loại.', 'tạo màu sắc cho ảnh.'], a: 1, e: 'Tia X có khả năng đâm xuyên mạnh, dùng để chụp X-quang chẩn đoán xương.' },
+      { q: 'Câu 56. Từ Trái Đất, các nhà khoa học điều khiển các xe tự hành trên Mặt Trăng nhờ sử dụng các thiết bị thu phát sóng vô tuyến. Sóng vô tuyến được dùng là', o: ['sóng âm.', 'Tia X.', 'Tia tử ngoại.', 'sóng cực ngắn.'], a: 3, e: 'Sóng cực ngắn xuyên qua tầng điện li nên dùng trong thông tin vũ trụ.' },
+      { q: 'Câu 57. Một người đang dùng điện thoại di động để thực hiện cuộc gọi. Lúc này điện thoại phát ra', o: ['tia gamma.', 'tia tử ngoại.', 'tia Rơn-ghen.', 'sóng vô tuyến.'], a: 3, e: 'Điện thoại di động thu phát sóng vô tuyến.' },
+      { q: 'Câu 58. Một sóng điện từ có tần số f truyền trong chân không với tốc độ c. Bước sóng của sóng này là', o: ['λ = 2πf/c.', 'λ = f/c.', 'λ = c/f.', 'λ = c/(2πf).'], a: 2, e: 'Bước sóng sóng điện từ trong chân không: λ = c/f.' },
+      { q: 'Câu 59. Trong chân không, các bức xạ được sắp xếp theo thứ tự bước sóng giảm dần là', o: ['tia hồng ngoại, ánh sáng tím, tia tử ngoại, tia X.', 'tia X, tia tử ngoại, ánh sáng tím, tia hồng ngoại.', 'tia hồng ngoại, ánh sáng tím, tia X, tia tử ngoại.', 'ánh sáng tím, tia hồng ngoại, tia tử ngoại, tia X.'], a: 0, e: 'Thứ tự bước sóng giảm dần: Hồng ngoại > Ánh sáng tím > Tử ngoại > Tia X.' },
+      { q: 'Câu 60. Phát biểu nào sau đây không đúng?', o: ['Sóng điện từ và sóng cơ đều mang năng lượng.', 'Âm nghe được, siêu âm và hạ âm đều là sóng cơ.', 'Sóng cơ và sóng điện từ đều truyền được trong chân không.', 'Trong chân không, tất cả các sóng điện từ đều truyền với cùng tốc độ.'], a: 2, e: 'Sóng cơ không truyền được trong chân không.' },
+      { q: 'Câu 61. Sóng điện từ có thành phần điện và từ dao động theo phương vuông góc với nhau, có thể truyền đi mà không cần môi trường vật chất. Sóng điện từ thuộc loại', o: ['sóng dọc và truyền được trong chân không.', 'sóng ngang và truyền được trong chân không.', 'sóng dọc và không truyền được trong chân không.', 'sóng ngang và không truyền được trong chân không.'], a: 1, e: 'Sóng điện từ là sóng ngang và truyền được trong chân không.' },
+      { q: 'Câu 62. Trong chân không, các bức xạ có bước sóng tăng dần theo thứ tự đúng là', o: ['ánh sáng nhìn thấy; tia tử ngoại; tia X; tia gamma; sóng vô tuyến và tia hồng ngoại.', 'sóng vô tuyến; tia hồng ngoại; ánh sáng nhìn thấy; tia tử ngoại; tia X và tia gamma.', 'tia gamma; tia X; tia tử ngoại; ánh sáng nhìn thấy; tia hồng ngoại và sóng vô tuyến.', 'tia hồng ngoại; ánh sáng nhìn thấy; tia tử ngoại; tia X; tia gamma và sóng vô tuyến.'], a: 2, e: 'Bước sóng tăng dần: tia gamma < tia X < tia tử ngoại < ánh sáng nhìn thấy < tia hồng ngoại < sóng vô tuyến.' },
+      { q: 'Câu 63. Sóng điện từ và sóng cơ không có cùng tính chất nào dưới đây?', o: ['Mang năng lượng.', 'Tuân theo quy luật giao thoa.', 'Tuân theo quy luật phản xạ.', 'Truyền được trong chân không.'], a: 3, e: 'Chỉ sóng điện từ mới truyền được trong chân không.' },
+      { q: 'Câu 64. Cơ thể con người có thân nhiệt 37°C là một nguồn phát ra', o: ['tia tử ngoại.', 'tia X.', 'tia gamma.', 'tia hồng ngoại.'], a: 3, e: 'Mọi vật có nhiệt độ cao hơn 0 K đều phát tia hồng ngoại; cơ thể người 37°C phát tia hồng ngoại.' },
+      { q: 'Câu 65. Trong chân không, xét các tia: tia hồng ngoại, tia tử ngoại, tia X và tia đơn sắc lục. Tia có bước sóng nhỏ nhất là', o: ['tia tử ngoại.', 'tia X.', 'tia hồng ngoại.', 'Ánh sáng đơn sắc lục.'], a: 1, e: 'Trong 4 bức xạ trên, tia X có bước sóng nhỏ nhất.' },
+      { q: 'Câu 66. Ánh sáng có bước sóng 0,6 µm thuộc vùng', o: ['tử ngoại.', 'tia Rơn-ghen.', 'hồng ngoại.', 'ánh sáng nhìn thấy.'], a: 3, e: '0,6 µm nằm trong khoảng 0,38 µm – 0,76 µm (ánh sáng nhìn thấy, màu cam).' },
+      { q: 'Câu 67. Hiện tượng giao thoa là hiện tượng', o: ['tạo thành các gợn lồi lõm.', 'tổng hợp của hai dao động.', 'giao nhau của hai sóng tại một điểm của môi trường.', 'hai sóng kết hợp gặp nhau có những điểm tăng cường lẫn nhau, có những điểm chúng luôn luôn triệt tiêu nhau.'], a: 3, e: 'Định nghĩa hiện tượng giao thoa của hai sóng kết hợp.' },
+      { q: 'Câu 68. Điều kiện để có hiện tượng giao thoa là hai sóng phải xuất phát từ hai nguồn dao động có cùng', o: ['tần số, khác phương dao động và có độ lệch pha thay đổi theo thời gian.', 'tần số, cùng phương dao động và có độ lệch pha không đổi theo thời gian.', 'chu kì, khác phương dao động và có độ lệch pha không đổi theo thời gian.', 'biên độ, cùng phương, khác tần số và có độ lệch pha thay đổi theo thời gian.'], a: 1, e: 'Hai nguồn kết hợp phải cùng phương, cùng tần số và có độ lệch pha không đổi theo thời gian.' },
+      { q: 'Câu 69. Hiện tượng nào sau đây liên quan đến hiện tượng giao thoa ánh sáng?', o: ['Màu sắc sặc sỡ của bong bóng xà phòng.', 'Vệt sáng trên tường khi chiếu ánh sáng từ đèn pin.', 'Màu sắc của ánh sáng trắng sau khi chiếu qua lăng kính.', 'Bóng đen trên tờ giấy khi dùng một chiếc thước nhựa chắn chùm tia sáng chiếu tới.'], a: 0, e: 'Màu sắc sặc sỡ trên bong bóng xà phòng hoặc váng dầu là do giao thoa ánh sáng trên bản mỏng.' },
+      { q: 'Câu 70. Trong sự giao thoa sóng cơ trên mặt nước của hai nguồn kết hợp dao động cùng phương và cùng pha, những điểm dao động với biên độ cực tiểu có hiệu khoảng cách từ đó đến hai nguồn tính theo bước sóng λ là', o: ['d₂ − d₁ = kλ, với k = 0, ±1, ±2,...', 'd₂ − d₁ = (k + 1)λ, với k = 0, ±1, ±2,...', 'd₂ − d₁ = kλ/2, với k = 0, ±1, ±2,...', 'd₂ − d₁ = (2k + 1)λ/2, với k = 0, ±1, ±2,...'], a: 3, e: 'Điều kiện cực tiểu giao thoa (hai nguồn cùng pha): d₂ − d₁ = (k + ½)λ = (2k + 1)λ/2.' },
+      { q: 'Câu 71. Trong sự giao thoa sóng cơ trên mặt nước của hai nguồn kết hợp dao động cùng phương và cùng pha, những điểm dao động với biên độ cực đại có hiệu khoảng cách từ đó đến hai nguồn tính theo bước sóng λ là', o: ['d₂ − d₁ = kλ, với k = 0, ±1, ±2,...', 'd₂ − d₁ = (k + 1)λ, với k = 0, ±1, ±2,...', 'd₂ − d₁ = kλ/2, với k = 0, ±1, ±2,...', 'd₂ − d₁ = (2k + 1)λ/2, với k = 0, ±1, ±2,...'], a: 0, e: 'Điều kiện cực đại giao thoa (hai nguồn cùng pha): d₂ − d₁ = kλ.' },
+      { q: 'Câu 72. Ứng dụng của giao thoa ánh sáng là đo', o: ['nhiệt độ.', 'thời gian.', 'áp suất.', 'bước sóng.'], a: 3, e: 'Từ công thức i = λD/a → λ = ia/D dùng để đo bước sóng ánh sáng.' },
+      { q: 'Câu 73. Trong hiện tượng giao thoa sóng của hai nguồn kết hợp. Hai điểm liên tiếp nằm trên đường thẳng nối hai nguồn trong một môi trường truyền sóng là cực tiểu giao thoa thì cách nhau một khoảng bằng', o: ['2λ.', 'λ.', 'λ/2.', 'λ/4.'], a: 2, e: 'Hai cực đại hoặc hai cực tiểu liên tiếp trên đoạn nối hai nguồn cách nhau λ/2.' },
+      { q: 'Câu 74. Khi có sóng dừng trên dây đàn hồi, khoảng cách giữa hai nút sóng liên tiếp bằng', o: ['hai lần bước sóng.', 'một bước sóng.', 'một nửa bước sóng.', 'một phần tư bước sóng.'], a: 2, e: 'Khoảng cách giữa hai nút liên tiếp (hoặc hai bụng liên tiếp) là λ/2.' },
+      { q: 'Câu 75. Sóng truyền trên một sợi dây hai đầu cố định có bước sóng λ. Muốn có sóng dừng trên dây thì chiều dài l của dây phải thoả mãn điều kiện', o: ['l = k·λ với k = 1, 2, 3,...', 'l = k·λ/2 với k = 1, 2, 3,...', 'l = k·λ/4 với k = 1, 2, 3,...', 'l = (2k + 1)·λ/4 với k = 0, 1, 2, 3,...'], a: 1, e: 'Điều kiện sóng dừng dây hai đầu cố định: l = k·λ/2 (k = 1, 2, 3,...).' },
+      { q: 'Câu 76. Sóng truyền trên một sợi dây một đầu cố định, một đầu tự do có bước sóng λ. Muốn có sóng dừng trên dây thì chiều dài l của dây phải thoả mãn điều kiện', o: ['l = k·λ với k = 1, 2, 3,...', 'l = k·λ/2 với k = 1, 2, 3,...', 'l = k·λ/4 với k = 1, 2, 3,...', 'l = (2k + 1)·λ/4 với k = 0, 1, 2, 3,...'], a: 3, e: 'Điều kiện sóng dừng dây một đầu cố định, một đầu tự do: l = (2k + 1)·λ/4 (k = 0, 1, 2,...).' }
+    ],
+    tf: [
+      {
+        title: 'Câu 1 (Dạng 1). Dao động tắt dần, cưỡng bức, cộng hưởng',
+        items: [
+          { t: 'a) Tần số của dao động cưỡng bức bằng tần số của ngoại lực cưỡng bức.', a: true },
+          { t: 'b) Dao động tắt dần càng chậm khi lực cản càng lớn.', a: false },
+          { t: 'c) Dao động tắt dần có biên độ giảm dần theo thời gian.', a: true },
+          { t: 'd) Khi tần số của ngoại lực cưỡng bức bằng tần số dao động riêng của hệ dao động thì xảy ra cộng hưởng.', a: true }
+        ]
+      },
+      {
+        title: 'Câu 2 (Dạng 1). Máy đo địa chấn & hiện tượng cộng hưởng',
+        items: [
+          { t: 'a) Dao động của con lắc lò xo trong máy đo địa chấn khi cơn địa chấn xuất hiện là dao động cưỡng bức.', a: true },
+          { t: 'b) Nếu tần số của hệ (vật nặng + lò xo) nhỏ hơn tần số của sóng địa chấn thì sẽ xảy ra hiện tượng cộng hưởng.', a: false },
+          { t: 'c) Khi xảy ra hiện tượng cộng hưởng đối với máy địa chấn, thì hiện tượng cộng hưởng này là có lợi.', a: true },
+          { t: 'd) Mọi hiện tượng cộng hưởng đều có lợi.', a: false }
+        ]
+      },
+      {
+        title: 'Câu 3 (Dạng 1). Đặc điểm dao động cơ học',
+        items: [
+          { t: 'a) Tần số của dao động cưỡng bức bằng tần số của ngoại lực cưỡng bức.', a: true },
+          { t: 'b) Khi tần số của ngoại lực cưỡng bức bằng tần số dao động riêng của hệ dao động thì xảy ra cộng hưởng.', a: true },
+          { t: 'c) Dao động tắt dần có biên độ tăng dần theo thời gian.', a: false },
+          { t: 'd) Dao động tắt dần có cơ năng không đổi theo thời gian.', a: false }
+        ]
+      },
+      {
+        title: 'Câu 4 (Dạng 1). Bộ phận giảm xóc xe máy',
+        items: [
+          { t: 'a) Bộ phận giảm xóc làm tắt dần dao động của khung xe nhanh chóng.', a: true },
+          { t: 'b) Nhờ có bộ phận giảm xóc cơ năng dao động của khung xe không bị thay đổi.', a: false },
+          { t: 'c) Giả sử cứ sau mỗi chu kì, biên độ dao động giảm 5% thì cơ năng còn lại sau một dao động toàn phần là 95% so với ban đầu.', a: false },
+          { t: 'd) Biên độ dao động của khung xe giảm dần theo thời gian.', a: true }
+        ]
+      },
+      {
+        title: 'Câu 5 (Dạng 1). Tổng hợp dao động tắt dần, cưỡng bức, cộng hưởng',
+        items: [
+          { t: 'a) Dao động tắt dần có cơ năng giảm dần theo thời gian.', a: true },
+          { t: 'b) Biên độ của dao động cưỡng bức chỉ phụ thuộc vào biên độ của ngoại lực cưỡng bức.', a: false },
+          { t: 'c) Khi có cộng hưởng thì dao động của hệ không phải là điều hòa.', a: false },
+          { t: 'd) Bộ phận giảm xóc của xe máy là một trong những ứng dụng của dao động tắt dần.', a: true }
+        ]
+      },
+      {
+        title: 'Câu 6 (Dạng 2). Đài truyền hình địa phương phát sóng VHF tần số 94 MHz',
+        items: [
+          { t: 'a) Âm thanh là sóng cơ, truyền được trong môi trường rắn, lỏng, khí, không truyền được trong chân không.', a: true },
+          { t: 'b) Tốc độ truyền âm thanh rất nhỏ so với tốc độ truyền sóng vô tuyến.', a: true },
+          { t: 'c) Mắt chúng ta có thể nhìn thấy sóng VHF vì nó nằm trong dải ánh sáng nhìn thấy.', a: false },
+          { t: 'd) Coi tốc độ sóng vô tuyến là 3×10⁸ m/s, sóng VHF trên có bước sóng 4 m (thực tế λ = 300/94 ≈ 3,19 m).', a: false }
+        ]
+      },
+      {
+        title: 'Câu 7 (Dạng 2). Đặc điểm của sóng điện từ',
+        items: [
+          { t: 'a) Sóng điện từ là sóng dọc và truyền được chân không.', a: false },
+          { t: 'b) Một số hiện tượng đặc trưng của sóng điện từ phải kể đến như phản xạ, khúc xạ, nhiễu xạ, giao thoa.', a: true },
+          { t: 'c) Ánh sáng có bản chất là sóng điện từ.', a: true },
+          { t: 'd) Khi truyền qua các môi trường khác nhau, tần số và chu kì của sóng điện từ thay đổi, còn bước sóng và tốc độ truyền không thay đổi.', a: false }
+        ]
+      },
+      {
+        title: 'Câu 8 (Dạng 2). Thang sóng điện từ',
+        items: [
+          { t: 'a) Các bức xạ có bước sóng tăng dần là tia gamma, tia tử ngoại, tia hồng ngoại.', a: true },
+          { t: 'b) Sóng vô tuyến là sóng ngang và chỉ truyền được trong chân không.', a: false },
+          { t: 'c) Bước sóng của ánh sáng nhìn thấy nằm trong khoảng từ 380 nm đến 760 nm.', a: true },
+          { t: 'd) Tia hồng ngoại không bị phản xạ khi gặp mặt phân cách giữa hai môi trường.', a: false }
+        ]
+      },
+      {
+        title: 'Câu 9 (Dạng 2). Ánh sáng trong thang sóng điện từ (8 ý a–h)',
+        items: [
+          { t: 'a) Ánh sáng là sóng điện từ có bước sóng từ 380 nm đến 760 nm.', a: true },
+          { t: 'b) Sóng ánh sáng cũng truyền được trong chân không.', a: true },
+          { t: 'c) Ánh sáng và sóng vô tuyến có cùng bản chất vật lí.', a: true },
+          { t: 'd) Tốc độ ánh sáng trong chân không bằng tốc độ sóng radio.', a: true },
+          { t: 'e) Ánh sáng có thể phân cực được như mọi sóng điện từ khác.', a: true },
+          { t: 'f) Ánh sáng đỏ có tần số lớn hơn ánh sáng tím.', a: false },
+          { t: 'g) Ánh sáng là sóng dọc vì dao động theo hướng truyền.', a: false },
+          { t: 'h) Ánh sáng truyền được trong cả môi trường trong suốt và trong kim loại.', a: false }
+        ]
+      },
+      {
+        title: 'Câu 10 (Dạng 2). Trạm phát tín hiệu truyền hình (8 ý a–h)',
+        items: [
+          { t: 'a) Sóng truyền hình là sóng điện từ.', a: true },
+          { t: 'b) Tốc độ truyền của sóng truyền hình trong chân không bằng tốc độ ánh sáng.', a: true },
+          { t: 'c) Tần số sóng truyền hình phụ thuộc vào trạm phát.', a: true },
+          { t: 'd) Sóng điện từ truyền được trong cả không khí và chân không.', a: true },
+          { t: 'e) Sóng điện từ không bị ảnh hưởng bởi vật cản nào.', a: false },
+          { t: 'f) Khi gặp vật dẫn, sóng điện từ có thể phản xạ hoặc hấp thụ.', a: true },
+          { t: 'g) Sóng điện từ mang năng lượng và truyền thông tin đi xa.', a: true },
+          { t: 'h) Mọi loại sóng điện từ đều có tần số bằng nhau.', a: false }
+        ]
+      },
+      {
+        title: 'Câu 11 (Dạng 3). Giao thoa hai nguồn sóng nước cùng pha (8 ý a–h)',
+        items: [
+          { t: 'a) Tại các điểm cực đại, hai sóng luôn tăng cường lẫn nhau.', a: true },
+          { t: 'b) Tại các điểm cực tiểu, biên độ sóng tổng hợp bằng 0 (khi hai nguồn cùng biên độ).', a: true },
+          { t: 'c) Hiệu đường đi tại cực đại là (2k + 1)λ/2.', a: false },
+          { t: 'd) Tại trung điểm giữa hai nguồn luôn là cực đại.', a: true },
+          { t: 'e) Vân giao thoa là các đường thẳng song song.', a: false },
+          { t: 'f) Các đường cực đại và cực tiểu xen kẽ nhau.', a: true },
+          { t: 'g) Cực đại giao thoa và cực tiểu giao thoa cách nhau một khoảng λ/2.', a: false },
+          { t: 'h) Khi tăng khoảng cách hai nguồn, các vân giao thoa thưa hơn.', a: false }
+        ]
+      },
+      {
+        title: 'Câu 12 (Dạng 3). Hiện tượng chồng chập sóng kết hợp (7 ý a–g)',
+        items: [
+          { t: 'a) Giao thoa chỉ xảy ra với sóng cơ dọc.', a: false },
+          { t: 'b) Sóng cơ ngang cũng có thể giao thoa.', a: true },
+          { t: 'c) Điều kiện cần để có giao thoa là hai nguồn sóng phải kết hợp.', a: true },
+          { t: 'd) Biên độ tại một điểm phụ thuộc vào độ lệch pha giữa hai sóng tới.', a: true },
+          { t: 'e) Giao thoa là hiện tượng đặc trưng của sóng.', a: true },
+          { t: 'f) Giao thoa không phụ thuộc vào tần số của nguồn phát sóng.', a: false },
+          { t: 'g) Âm thanh hay ánh sáng đều có thể gây ra hiện tượng giao thoa.', a: true }
+        ]
+      },
+      {
+        title: 'Câu 13 (Dạng 3). Thí nghiệm Young với ánh sáng đơn sắc (9 ý a–i)',
+        items: [
+          { t: 'a) Hai khe S₁, S₂ là hai nguồn sáng kết hợp.', a: true },
+          { t: 'b) Ánh sáng đơn sắc có tần số và bước sóng xác định.', a: true },
+          { t: 'c) Sự xuất hiện các vân sáng, vân tối xen kẽ nhau được gọi là hiện tượng giao thoa.', a: true },
+          { t: 'd) Vân sáng hình thành tại những điểm hai sóng gặp nhau cùng pha.', a: true },
+          { t: 'e) Vân tối hình thành tại những điểm hai sóng gặp nhau ngược pha.', a: true },
+          { t: 'f) Giao thoa ánh sáng chứng minh ánh sáng có tính chất sóng.', a: true },
+          { t: 'g) Khoảng cách giữa các vân sáng và tối bằng nhau (khoảng vân i).', a: true },
+          { t: 'h) Giao thoa ánh sáng là hiện tượng đặc trưng của tính chất hạt của ánh sáng.', a: false },
+          { t: 'i) Thí nghiệm Young giúp ta xác định được bước sóng của ánh sáng đơn sắc.', a: true }
+        ]
+      },
+      {
+        title: 'Câu 14 (Dạng 3). Công thức khoảng vân Young i = λD/a (8 ý a–h)',
+        items: [
+          { t: 'a) Khi tăng D, khoảng vân tăng.', a: true },
+          { t: 'b) Khi tăng a, khoảng vân giảm.', a: true },
+          { t: 'c) Khi dùng ánh sáng đơn sắc có bước sóng nhỏ hơn, khoảng vân giảm.', a: true },
+          { t: 'd) Khoảng vân phụ thuộc vào cường độ sáng của nguồn.', a: false },
+          { t: 'e) Khoảng vân tỉ lệ thuận với bước sóng của ánh sáng.', a: true },
+          { t: 'f) Nếu thay ánh sáng đỏ bằng ánh sáng tím thì khoảng vân giảm.', a: true },
+          { t: 'g) Khi thay đổi a, hình dạng các vân không thay đổi.', a: true },
+          { t: 'h) Công thức i = λD/a chỉ đúng khi góc tới nhỏ (a ≪ D).', a: true }
+        ]
+      },
+      {
+        title: 'Câu 15 (Dạng 3). Giao thoa nước S₁S₂ = 10 cm, λ = 2 cm (9 ý a–i)',
+        items: [
+          { t: 'a) Khoảng cách giữa hai cực đại liên tiếp trên đường trung trực của đoạn S₁S₂ là λ/2.', a: false },
+          { t: 'b) Khoảng cách giữa hai cực đại liên tiếp trên đoạn S₁S₂ bằng 1 cm.', a: true },
+          { t: 'c) Khoảng cách giữa một cực đại và một cực tiểu liên tiếp trên đoạn S₁S₂ bằng 0,5 cm.', a: true },
+          { t: 'd) Nếu tăng bước sóng λ thì số điểm cực đại, cực tiểu sẽ giảm.', a: true },
+          { t: 'e) Tại trung điểm O của hai nguồn S₁, S₂ là cực đại giao thoa.', a: true },
+          { t: 'f) Trên đoạn S₁S₂ có 5 điểm dao động với biên độ cực đại (thực tế 9 điểm cực đại trong khoảng S₁S₂).', a: false },
+          { t: 'g) Tại điểm có hiệu đường đi bằng 4 cm là cực đại giao thoa (k = 2).', a: true },
+          { t: 'h) Tại điểm có hiệu đường đi bằng 1 cm là cực tiểu giao thoa (Δd = 0,5λ).', a: true },
+          { t: 'i) Số vân cực đại nằm trên đoạn nối hai nguồn sóng S₁ và S₂ là 6.', a: false }
+        ]
+      },
+      {
+        title: 'Câu 16 (Dạng 3). Thí nghiệm Young λ = 0,4 µm, a = 1 mm, D = 2 m (5 ý a–e)',
+        items: [
+          { t: 'a) Trên màn quan sát có những vạch tối và vạch sáng xen kẽ nhau, cách đều nhau nằm về 1 phía của vân trung tâm.', a: false },
+          { t: 'b) Khoảng vân là 0,8 mm (i = 0,4 × 2 / 1 = 0,8 mm).', a: true },
+          { t: 'c) Vị trí của vân sáng bậc 3 là x = ±2,4 mm.', a: true },
+          { t: 'd) Tại A, B cách vân trung tâm 1,6 mm và 3,5 mm là hai vân sáng (3,5/0,8 = 4,375 không phải vân sáng).', a: false },
+          { t: 'e) Cho bề rộng màn quan sát là L = 13,4 mm số vân sáng quan sát được là 18 (thực tế 17 vân sáng).', a: false }
+        ]
+      },
+      {
+        title: 'Câu 17 (Dạng 3). Thí nghiệm Young a = 1 mm, D = 2 m, λ = 0,5 µm (8 ý a–h)',
+        items: [
+          { t: 'a) Khoảng vân thu được trên màn bằng 1 mm.', a: true },
+          { t: 'b) Khoảng cách giữa hai vân sáng liên tiếp là 1 mm.', a: true },
+          { t: 'c) Khoảng cách giữa 5 vân tối liên tiếp là 4,5 mm (4i = 4 mm).', a: false },
+          { t: 'd) Vân tối thứ 5 cách vân sáng trung tâm một đoạn bằng 4,5 mm.', a: true },
+          { t: 'e) Vị trí M trên màn cách vân trung tâm 3,5 mm là vị trí vân tối thứ ba (vân tối thứ 4).', a: false },
+          { t: 'f) Khoảng cách giữa hai vân tối thứ 5 ở hai bên vân trung tâm bằng 5 mm (9 mm).', a: false },
+          { t: 'g) Trên miền giao thoa có bề rộng 6,5 mm có 13 vân sáng (thực tế 7 vân sáng).', a: false },
+          { t: 'h) Tần số của sóng ánh sáng này bằng 6×10¹⁴ Hz.', a: true }
+        ]
+      }
+    ],
+    essays: [
+      {
+        title: 'Chuyên đề 1: Sóng cơ & các đại lượng đặc trưng (Dạng 1 & 2)',
+        points: [
+          'Công thức bước sóng: λ = v·T = v/f.',
+          'Khoảng cách gần nhất trên phương truyền sóng: cùng pha d = λ; ngược pha d = λ/2; vuông pha d = λ/4.',
+          'Khoảng cách giữa n ngọn sóng liên tiếp là d thì λ = d/(n − 1). Phao nhô cao n lần trong thời gian t thì T = t/(n − 1).'
+        ]
+      },
+      {
+        title: 'Chuyên đề 2: Giao thoa sóng nước & Giao thoa ánh sáng Young',
+        points: [
+          'Giao thoa hai nguồn cùng pha: Cực đại d₂ − d₁ = kλ; Cực tiểu d₂ − d₁ = (k + 0,5)λ.',
+          'Thí nghiệm Young: Khoảng vân i = λD/a; vân sáng bậc k: x_s = ki; vân tối thứ k: x_t = (k − 0,5)i.',
+          'Trùng vân 2 bức xạ λ₁, λ₂: k₁/k₂ = λ₂/λ₁ = i₂/i₁.'
+        ]
+      },
+      {
+        title: 'Chuyên đề 3: Sóng dừng trên sợi dây đàn hồi',
+        points: [
+          'Hai đầu cố định: l = k·(λ/2) = k·v/(2f) với k = số bụng = số bó = số nút − 1.',
+          'Một đầu cố định, một đầu tự do: l = (2k + 1)·(λ/4) với số bụng = số nút = k + 1.'
+        ]
+      }
+    ],
+    flashcards: [
+      ['Tốc độ truyền sóng', 'v = λf = λ/T'],
+      ['Cực đại giao thoa cùng pha', 'd₂ − d₁ = kλ'],
+      ['Cực tiểu giao thoa cùng pha', 'd₂ − d₁ = (k + ½)λ'],
+      ['Khoảng vân thí nghiệm Young', 'i = λD / a'],
+      ['Sóng dừng 2 đầu cố định', 'l = k·(λ/2), k = 1, 2, 3...'],
+      ['Sóng dừng 1 cố định 1 tự do', 'l = (2k + 1)·(λ/4), k = 0, 1, 2...'],
+      ['Gia tốc dao động điều hòa', 'a = −ω²x'],
+      ['Cơ năng con lắc lò xo', 'W = ½kA² = ½mω²A²']
+    ]
+  },
+
+  hist: {
+    name: 'Lịch sử 11',
+    color: 'amber',
+    badge: 'CHỦ ĐỀ 2 & 3 · CNXH & ĐÔNG NAM Á',
+    desc: 'Trọn bộ 40 câu trắc nghiệm 1 lựa chọn, 6 đoạn tư liệu Đúng/Sai (24 ý) & 2 câu tự luận trọng tâm.',
+    mcqs: [
+      { q: 'Câu 1. Sau thắng lợi của Cách mạng tháng Mười Nga (1917), nhiệm vụ hàng đầu của Chính quyền Xô viết là', o: ['đập tan bộ máy nhà nước cũ, xây dựng nhà nước mới của những người lao động.', 'huy động tối đa nhân tài, vật lực để phục vụ cho cuộc chiến đấu bảo vệ Tổ quốc.', 'khôi phục kinh tế, hàn gắn vết thương chiến tranh và bảo vệ Tổ quốc.', 'ban hành Hiến pháp mới và chiến đấu chống “thù trong giặc ngoài”.'], a: 0, e: 'Nhiệm vụ hàng đầu ngay sau Cách mạng tháng Mười Nga 1917 là đập tan bộ máy nhà nước cũ, xây dựng nhà nước mới.' },
+      { q: 'Câu 2. Đại hội Xô viết toàn Nga lần thứ hai, khai mạc đêm 25 - 10 - 1917 đã', o: ['ban hành “Chính sách Cộng sản thời chiến”.', 'phát động cuộc chiến đấu chống “thù trong giặc ngoài”.', 'thông qua “Chính sách kinh tế mới” do Lê-nin soạn thảo.', 'tuyên bố thành lập Chính quyền Xô viết do Lê-nin đứng đầu.'], a: 3, e: 'Đêm 25-10-1917, Đại hội Xô viết toàn Nga lần thứ hai tuyên bố thành lập Chính quyền Xô viết do Lê-nin đứng đầu.' },
+      { q: 'Câu 3. Ở Nga, Chính quyền Xô viết do Lê-nin đứng đầu được thành lập vào năm nào?', o: ['Năm 1917.', 'Năm 1918.', 'Năm 1919.', 'Năm 1922.'], a: 0, e: 'Chính quyền Xô viết thành lập tháng 10 năm 1917.' },
+      { q: 'Câu 4. Khi mới thành lập, Liên Xô gồm 4 nước Cộng hoà Xô viết là', o: ['Nga, U-crai-na, Bê-lô-rút-xi-a và Lít-va.', 'Nga, U-crai-na, Bê-lô-rút-xi-a và Ngoại Cáp-ca-dơ.', 'Nga, U-crai-na, Môn-đô-va và Lát-vi-a.', 'Nga, U-crai-na, Tuốc-mê-nix-tan và Ác-mê-ni-a.'], a: 1, e: 'Tháng 12-1922, Liên Xô gồm 4 nước: Nga, U-crai-na, Bê-lô-rút-xi-a và Ngoại Cáp-ca-dơ.' },
+      { q: 'Câu 5. Nội dung nào dưới đây không phải là tư tưởng chỉ đạo của Lê-nin trong việc thành lập Liên bang Cộng hoà xã hội chủ nghĩa Xô viết?', o: ['Sự bình đẳng về mọi mặt giữa các dân tộc.', 'Quyền dân tộc tự quyết của các dân tộc.', 'Xây dựng một cộng đồng anh em giữa các dân tộc.', 'Dùng bạo lực để xây dựng nền chuyên chính vô sản.'], a: 3, e: 'Tư tưởng của Lê-nin là bình đẳng, quyền tự quyết và đoàn kết anh em giữa các dân tộc.' },
+      { q: 'Câu 6. Liên bang Cộng hoà xã hội chủ nghĩa Xô viết được thành lập vào thời gian nào?', o: ['Tháng 3 - 1921.', 'Tháng 12 - 1922.', 'Tháng 3 - 1923.', 'Tháng 1 - 1924.'], a: 1, e: 'Ngày 30-12-1922, Đại hội Xô viết toàn Liên bang tuyên bố thành lập Liên Xô.' },
+      { q: 'Câu 7. Trong những năm 1918 - 1921, nhân dân Nga Xô viết đã tiến hành', o: ['chính sách kinh tế mới do Lê-nin soạn thảo.', 'xây dựng cơ sở vật chất của chủ nghĩa xã hội.', 'cuộc chiến đấu chống thù trong, giặc ngoài.', 'tiến hành Chiến tranh Vệ quốc chống lại phát xít Đức.'], a: 2, e: 'Giai đoạn 1918–1921 là cuộc chiến đấu chống thù trong, giặc ngoài bảo vệ chính quyền Xô viết.' },
+      { q: 'Câu 8. Sự kiện nào dưới đây đánh dấu mốc hoàn thành của quá trình thành lập Nhà nước Liên bang Cộng hòa xã hội chủ nghĩa Xô viết?', o: ['Nước Nga Xô viết thực hiện chính sách kinh tế mới (tháng 3 - 1921).', 'Bản Hiệp ước Liên bang được thông qua (tháng 12 - 1922).', 'Tuyên ngôn thành lập Liên bang Xô viết được thông qua (tháng 12 - 1922).', 'Bản Hiến pháp đầu tiên của Liên Xô được thông qua (tháng 1 - 1924).'], a: 3, e: 'Tháng 1-1924, Hiến pháp đầu tiên của Liên Xô được thông qua, hoàn thành quá trình thành lập Nhà nước Liên bang.' },
+      { q: 'Câu 9. Sự ra đời của chính quyền Xô viết ở Nga gắn liền với sự kiện nào sau đây?', o: ['Cách mạng tháng Hai ở Nga thành công (1917).', 'Cách mạng tháng Mười ở Nga thành công (1917).', 'Chính sách Cộng sản thời chiến được ban hành (1919).', 'Chính sách Kinh tế mới (NEP) được ban hành (1921).'], a: 1, e: 'Chính quyền Xô viết ra đời gắn liền với thắng lợi của Cách mạng tháng Mười Nga (1917).' },
+      { q: 'Câu 10. Tháng 12 - 1922 diễn ra sự kiện nào sau đây?', o: ['Bản Hiến pháp đầu tiên của Liên Xô được thông qua.', 'Liên bang Cộng hòa xã hội chủ nghĩa Xô viết được thành lập.', 'Nước Nga Xô viết tiến hành chính sách Cộng sản thời chiến.', 'Nước Nga Xô viết tiến hành chính sách Kinh tế mới (NEP).'], a: 1, e: 'Tháng 12-1922, Liên bang Cộng hòa xã hội chủ nghĩa Xô viết (Liên Xô) được thành lập.' },
+      { q: 'Câu 11. Mục tiêu của việc thành lập Nhà nước Liên bang Cộng hòa xã hội chủ nghĩa Xô viết là', o: ['chống lại sự tấn công của 14 nước đế quốc.', 'thực hiện hiệu quả Chính sách Kinh tế mới.', 'hợp tác, giúp đỡ lẫn nhau để cùng phát triển.', 'chống lại cuộc tấn công của phát xít Đức.'], a: 2, e: 'Mục tiêu thành lập Liên bang Xô viết là hợp tác, giúp đỡ lẫn nhau để cùng phát triển.' },
+      { q: 'Câu 12. Dòng chữ trên Quốc huy của Liên Xô là', o: ['“Tự do - Bình đẳng - Bác ái”.', '“Độc lập - Tự do - Hạnh phúc”.', '“Thống nhất trong đa dạng”.', '“Giai cấp vô sản thế giới đoàn kết lại”.'], a: 3, e: 'Quốc huy Liên Xô khắc khẩu hiệu “Giai cấp vô sản thế giới đoàn kết lại”.' },
+      { q: 'Câu 13. Sau khi được thành lập, Chính quyền Xô viết ở Nga đã ban hành', o: ['Chính sách kinh tế mới (NEP).', 'Sắc lệnh Hòa bình.', 'Chính sách Cộng sản thời chiến.', 'Đạo luật Trung lập.'], a: 1, e: 'Ngay sau khi thành lập, Đại hội Xô viết ban hành Sắc lệnh Hòa bình và Sắc lệnh Ruộng đất.' },
+      { q: 'Câu 14. Sau khi được thành lập (1917), chính quyền Xô viết đã ban hành Sắc lệnh', o: ['Giá cả.', 'Giáo dục.', 'Ruộng đất.', 'Mức lương.'], a: 2, e: 'Sắc lệnh Ruộng đất được ban hành ngày 26-10-1917.' },
+      { q: 'Câu 15. Nhằm thủ tiêu những tàn tích của chế độ phong kiến, đem lại các quyền tự do, dân chủ cho nhân dân, ngày 26 - 10 - 1917 (theo lịch Nga), Chính quyền Nga Xô viết đã', o: ['thông qua Chính sách kinh tế mới do Lê-nin soạn thảo.', 'phát động cuộc đấu tranh chống thù trong, giặc ngoài.', 'ban hành Sắc lệnh Hòa bình và Sắc lệnh Ruộng đất.', 'ban hành Chính sách Cộng sản thời chiến.'], a: 2, e: 'Ngày 26-10-1917, Chính quyền Xô viết ban hành Sắc lệnh Hòa bình và Sắc lệnh Ruộng đất.' },
+      { q: 'Câu 16. Đến năm 1940, Liên bang Cộng hòa xã hội chủ nghĩa Xô viết bao gồm bao nhiêu nước cộng hòa?', o: ['11 nước.', '15 nước.', '4 nước.', '10 nước.'], a: 1, e: 'Đến năm 1940, Liên Xô gồm 15 nước cộng hòa.' },
+      { q: 'Câu 17. Đối với Liên Xô, sự ra đời của Liên bang Cộng hoà xã hội chủ nghĩa Xô viết có ý nghĩa như thế nào?', o: ['Tạo điều kiện để các nước cộng hòa phát triển kinh tế - xã hội.', 'Chứng minh tính khoa học, đúng đắn của học thuyết Mác - Lê-nin.', 'Cổ vũ phong trào giải phóng dân tộc của nhân dân các nước thuộc địa.', 'Để lại bài học kinh nghiệm về mô hình nhà nước sau khi giành chính quyền.'], a: 0, e: 'Đối với Liên Xô, sự ra đời của Liên bang tạo điều kiện để các nước cộng hòa phát triển kinh tế - xã hội.' },
+      { q: 'Câu 18. Nội dung nào sau đây không phản ánh đúng ý nghĩa sự ra đời của Liên bang Cộng hoà xã hội chủ nghĩa Xô viết đối với Liên Xô?', o: ['Giải quyết đúng đắn vấn đề dân tộc trên đất nước Xô viết.', 'Cổ vũ phong trào giải phóng dân tộc ở các nước thuộc địa.', 'Củng cố và tăng cường vị thế của Liên Xô trên trường quốc tế.', 'Tạo điều kiện để các nước cộng hòa phát triển kinh tế - xã hội.'], a: 1, e: '“Cổ vũ phong trào giải phóng dân tộc ở các nước thuộc địa” là ý nghĩa quốc tế, không phải ý nghĩa đối nội của Liên Xô.' },
+      { q: 'Câu 19. Đối với quốc tế, sự ra đời của Liên bang Cộng hoà xã hội chủ nghĩa Xô viết có ý nghĩa như thế nào?', o: ['Làm thất bại ý đồ và hành động chia rẽ của các thế lực thù địch.', 'Chứng minh tính khoa học, đúng đắn của chủ nghĩa Mác - Lê-nin.', 'Củng cố và tăng cường vị thế của Liên Xô trên trường quốc tế.', 'Tạo điều kiện để các nước cộng hòa phát triển kinh tế - xã hội.'], a: 1, e: 'Ý nghĩa quốc tế: chứng minh tính khoa học, đúng đắn của chủ nghĩa Mác - Lê-nin.' },
+      { q: 'Câu 20. Nội dung nào sau đây phản ánh đúng ý nghĩa quốc tế từ sự ra đời của Liên bang Cộng hoà xã hội chủ nghĩa Xô viết?', o: ['Làm thất bại ý đồ và hành động chia rẽ của các thế lực thù địch.', 'Cổ vũ phong trào giải phóng dân tộc của các nước thuộc địa.', 'Củng cố và tăng cường vị thế của Liên Xô trên trường quốc tế.', 'Tạo điều kiện để các nước cộng hòa phát triển kinh tế - xã hội.'], a: 1, e: 'Cổ vũ mạnh mẽ phong trào giải phóng dân tộc của nhân dân các nước thuộc địa.' },
+      { q: 'Câu 21. Trong những năm 1944 - 1945, điều kiện khách quan thuận lợi nào đã thúc đẩy nhân dân các nước Đông Âu nổi dậy giành chính quyền, thành lập nhà nước dân chủ nhân dân?', o: ['Phát xít Đức chuyển hướng tấn công sang đánh chiếm các nước ở Bắc Âu và Tây Âu.', 'Sự viện trợ về mọi mặt của các nước xã hội chủ nghĩa như: Liên Xô, Trung Quốc,…', 'Thắng lợi của Hồng quân Liên Xô trong việc tiêu diệt chủ nghĩa phát xít ở châu Âu.', 'Phe Đồng minh suy yếu, liên tục thất bại và buộc phải rút khỏi mặt trận Đông Âu.'], a: 2, e: 'Thắng lợi của Hồng quân Liên Xô tiêu diệt chủ nghĩa phát xít ở châu Âu tạo điều kiện khách quan thuận lợi.' },
+      { q: 'Câu 22. Trước năm 1945, quốc gia duy nhất trên thế giới đi theo con đường xã hội chủ nghĩa là', o: ['Liên Xô.', 'Trung Quốc.', 'Việt Nam.', 'Cu-ba.'], a: 0, e: 'Trước năm 1945, chỉ có Liên Xô đi theo con đường xã hội chủ nghĩa.' },
+      { q: 'Câu 23. Trong những năm 1945 - 1949, các nước Đông Âu đã hoàn thành cuộc cách mạng dân chủ nhân dân thông qua việc tiến hành nhiều chính sách tiến bộ, ngoại trừ việc', o: ['tiến hành công nghiệp hóa, hiện đại hóa đất nước.', 'quốc hữu hóa các nhà máy, xí nghiệp của tư bản.', 'ban hành các quyền tự do, dân chủ.', 'cải cách ruộng đất.'], a: 0, e: 'Công nghiệp hóa, hiện đại hóa là nhiệm vụ của giai đoạn xây dựng CNXH từ năm 1949 trở đi.' },
+      { q: 'Câu 24. Từ năm 1949 đến nửa đầu những năm 70 của thế kỉ XX, các nước Đông Âu', o: ['đạt được nhiều thành tựu trong xây dựng chủ nghĩa xã hội.', 'thực hiện những nhiệm vụ của cách mạng dân chủ nhân dân.', 'lâm vào suy thoái, khủng hoảng kinh tế - xã hội trầm trọng.', 'tiến hành cải cách để đưa đất nước thoát khỏi khủng hoảng.'], a: 0, e: 'Từ 1949 đến nửa đầu thập niên 1970, các nước Đông Âu đạt nhiều thành tựu xây dựng CNXH.' },
+      { q: 'Câu 25. Năm 1949, Trung Quốc đã', o: ['lâm vào suy thoái, khủng hoảng nghiêm trọng về kinh tế - xã hội.', 'lựa chọn con đường phát triển đất nước theo hướng tư bản chủ nghĩa.', 'tiến hành cải cách mở cửa để đưa đất nước thoát khỏi khủng hoảng.', 'hoàn thành thắng lợi cuộc cách mạng dân tộc dân chủ nhân dân.'], a: 3, e: 'Năm 1949, nước CHND Trung Hoa thành lập, hoàn thành cách mạng dân tộc dân chủ nhân dân.' },
+      { q: 'Câu 26. Hiện nay, quốc gia nào ở châu Á đi theo con đường xã hội chủ nghĩa?', o: ['Cộng hòa Nhân dân Trung Hoa.', 'Cộng hòa In-đô-nê-xi-a.', 'Đại Hàn Dân Quốc.', 'Nhật Bản.'], a: 0, e: 'Cộng hòa Nhân dân Trung Hoa (cùng Việt Nam, Lào, Triều Tiên) đi theo con đường CNXH.' },
+      { q: 'Câu 27. Quốc gia nào dưới đây không đi theo con đường xã hội chủ nghĩa?', o: ['Cộng hòa xã hội chủ nghĩa Việt Nam.', 'Cộng hòa Dân chủ Nhân dân Lào.', 'Cộng hòa nhân dân Trung Hoa.', 'Đại Hàn Dân Quốc.'], a: 3, e: 'Đại Hàn Dân Quốc (Hàn Quốc) phát triển theo con đường tư bản chủ nghĩa.' },
+      { q: 'Câu 28. Từ năm 1961, Cu-ba', o: ['bước vào thời kì xây dựng chủ nghĩa xã hội.', 'phá bỏ được sự bao vây, cấm vận của Mỹ.', 'bình thường hóa quan hệ ngoại giao với Mỹ.', 'tiến hành công cuộc đổi mới đất nước.'], a: 0, e: 'Từ năm 1961, Cu-ba bước vào thời kì xây dựng chủ nghĩa xã hội.' },
+      { q: 'Câu 29. Từ nửa cuối những năm 70 - đầu những năm 80 của thế kỉ XX, các nước xã hội chủ nghĩa ở Đông Âu và Liên Xô', o: ['bước vào giai đoạn phát triển đỉnh cao.', 'ra đời và bước đầu đạt được nhiều thành tựu.', 'lâm vào suy thoái, khủng hoảng trên nhiều lĩnh vực.', 'tiến hành cải cách, đưa đất nước thoát khỏi khủng hoảng.'], a: 2, e: 'Từ nửa cuối thập niên 1970, Liên Xô và Đông Âu lâm vào suy thoái, khủng hoảng.' },
+      { q: 'Câu 30. Từ năm 1991 đến nay, các quốc gia xã hội chủ nghĩa đang hướng đến mục tiêu phát triển đất nước giàu mạnh, dân chủ, công bằng, văn minh trong bối cảnh như thế nào?', o: ['Hết sức thuận lợi.', 'Đang bị nô dịch, xâm lược.', 'Còn nhiều khó khăn thử thách.', 'Tàn dư phong kiến còn ảnh hưởng nặng nề.'], a: 2, e: 'Từ 1991 đến nay, công cuộc xây dựng CNXH diễn ra trong bối cảnh còn nhiều khó khăn, thử thách.' },
+      { q: 'Câu 31. Năm 1978, Trung Quốc tiến hành cải cách mở cửa, xây dựng chủ nghĩa xã hội', o: ['đặc sắc Trung Quốc.', 'theo mô hình Liên Xô.', 'theo mô hình thời kì nguyên thủy.', 'rập khuôn theo chủ nghĩa Mác - Lê-nin.'], a: 0, e: 'Trung Quốc xây dựng chủ nghĩa xã hội đặc sắc Trung Quốc.' },
+      { q: 'Câu 32. Năm 1978, Trung Quốc tiến hành cải cách nền kinh tế như thế nào?', o: ['Thực hiện kinh tế tập trung.', 'Thực hiện kinh tế thị trường.', 'Thực hiện đóng cửa nền kinh tế.', 'Xây dựng cơ chế quan liêu, bao cấp.'], a: 1, e: 'Chuyển đổi từ kinh tế kế hoạch hóa tập trung sang kinh tế thị trường XHCN.' },
+      { q: 'Câu 33. Năm 1978, Trung Quốc tiến hành cải cách nền kinh tế và đạt kết quả như thế nào?', o: ['Suy thoái và nhiều yếu kém.', 'Rơi vào khủng hoảng triền miên.', 'Đạt tốc độ tăng trưởng kinh tế cao.', 'Bước đầu trở thành quốc gia kinh tế tầm trung.'], a: 2, e: 'Kinh tế Trung Quốc đạt tốc độ tăng trưởng cao liên tục trong nhiều thập kỉ.' },
+      { q: 'Câu 34. Trong những năm 2020 - 2021, nền kinh tế Trung Quốc đạt kết quả như thế nào?', o: ['Trở thành quốc gia có nền kinh tế phát triển.', 'Dẫn đầu các nền kinh tế trên thế giới.', 'Khủng hoảng và suy thoái trầm trọng.', 'Bước đầu thoát khỏi nghèo nàn lạc hậu.'], a: 0, e: 'Trung Quốc trở thành nền kinh tế lớn thứ hai thế giới, là quốc gia có nền kinh tế phát triển mạnh.' },
+      { q: 'Câu 35. Một trong những nguyên nhân thôi thúc các nước tư bản tiến hành quá trình thực dân hóa nửa sau thế kỉ XIX là do', o: ['sự phát triển của kinh tế tư bản chủ nghĩa.', 'nhu cầu về một xã hội công bằng, bình đẳng.', 'mong muốn khai hóa văn minh của dân tộc khác.', 'yêu cầu của lớp lao động làm thuê nhận tiền lương.'], a: 0, e: 'Sự phát triển mạnh của kinh tế tư bản chủ nghĩa dẫn đến nhu cầu thị trường, nguyên liệu và nhân công.' },
+      { q: 'Câu 36. Vì sao các nước tư bản tiến hành quá trình thực dân hóa nửa sau thế kỉ XIX?', o: ['Truyền giáo ra bên ngoài.', 'Tìm kiếm nguyên liệu sản xuất.', 'Di dân đến những vùng đất mới.', 'Khai hóa văn minh cho các dân tộc khác.'], a: 1, e: 'Nhu cầu tìm kiếm nguồn nguyên liệu sản xuất và thị trường tiêu thụ.' },
+      { q: 'Câu 37. Các nước tư bản tiến hành quá trình thực dân hóa nửa sau thế kỉ XIX xuất phát từ nhu cầu', o: ['mở rộng thị trường tiêu thụ.', 'truyền bá văn minh ra bên ngoài.', 'buôn bán cùng có lợi cho các nước.', 'hợp tác giao lưu bình đẳng giữa các nước.'], a: 0, e: 'Mở rộng thị trường tiêu thụ hàng hóa công nghiệp.' },
+      { q: 'Câu 38. Các nước tư bản tiến hành quá trình thực dân hóa nửa sau thế kỉ XIX để', o: ['khai thác nguồn nhân công giá rẻ.', 'học hỏi thêm về kinh nghiệm quản lí.', 'tiếp thu thành tựu khoa học kĩ thuật.', 'đáp ứng yêu cầu của các nước thuộc địa.'], a: 0, e: 'Khai thác nguồn nhân công giá rẻ tại các nước thuộc địa.' },
+      { q: 'Câu 39. Các nước tư bản tiến hành quá trình thực dân hóa từ nửa sau thế kỉ XIX xuất phát từ một trong những lí do nào sau đây?', o: ['Việc tìm ra các vùng đất mới.', 'Dân cư trong nước đã quá đông đúc.', 'Hoạt động kinh tế khép kín, tự cung tự cấp.', 'Sự cai trị và kìm hãm của chế độ phong kiến.'], a: 0, e: 'Tiếp nối kết quả của các cuộc phát kiến địa lí tìm ra vùng đất mới và đường giao thương.' },
+      { q: 'Câu 40. Chủ nghĩa đế quốc cuối thế kỉ XIX, đầu thế kỉ XX thực hiện chính sách gì đối với các quốc gia, dân tộc yếu hơn?', o: ['Hợp tác, cùng có lợi.', 'Kiểm soát, ảnh hưởng.', 'Giao lưu, cùng phát triển.', 'Thù địch, không giao thiệp.'], a: 1, e: 'Mở rộng xâm lược, kiểm soát và phạm vi ảnh hưởng đối với các nước yếu hơn.' }
+    ],
+    tf: [
+      {
+        title: 'Câu 1. Tư liệu về sự ra đời của Liên bang Xô viết (Nguyễn Quang Ngọc, 2023, tr. 65)',
+        quote: '“Sau Cách mạng tháng Mười Nga năm 1917, nước Nga Xô viết ra đời, đánh dấu bước ngoặt lớn trong lịch sử nhân loại. Năm 1922, các nước cộng hòa xã hội chủ nghĩa trên lãnh thổ cựu đế quốc Nga đã liên minh thành lập Liên bang Cộng hòa Xã hội Chủ nghĩa Xô viết (Liên Xô), với mục tiêu xây dựng chủ nghĩa xã hội trên quy mô rộng lớn.”',
+        items: [
+          { t: 'a) Sự ra đời của Liên bang Xô viết là kết quả trực tiếp của cuộc Cách mạng tháng Mười Nga năm 1917.', a: true },
+          { t: 'b) Liên bang Xô viết được thành lập từ sự liên minh của nhiều quốc gia tư bản chủ nghĩa.', a: false },
+          { t: 'c) Mục tiêu của Liên Xô là xây dựng chủ nghĩa xã hội trên phạm vi rộng lớn.', a: true },
+          { t: 'd) Liên Xô ra đời ngay sau Chiến tranh thế giới thứ hai (1939 - 1945).', a: false }
+        ]
+      },
+      {
+        title: 'Câu 2. Tư liệu về công nghiệp hóa ở Liên Xô (Eric Hobsbawm, 1994, tr. 88)',
+        quote: '“Trong thời gian giữa hai cuộc chiến tranh thế giới, Liên Xô đã tiến hành công cuộc công nghiệp hóa và tập thể hóa nông nghiệp, đạt được những thành tựu to lớn. Đến cuối thập niên 1930, Liên Xô trở thành cường quốc công nghiệp thứ hai thế giới, sau Mỹ.”',
+        items: [
+          { t: 'a) Công nghiệp hóa và tập thể hóa nông nghiệp là hai nhiệm vụ trọng tâm trong xây dựng chủ nghĩa xã hội ở Liên Xô.', a: true },
+          { t: 'b) Đến cuối thập niên 1930, Liên Xô vẫn chỉ là một quốc gia nông nghiệp lạc hậu.', a: false },
+          { t: 'c) Liên Xô trở thành cường quốc công nghiệp thứ hai thế giới, chỉ sau Hoa Kỳ.', a: true },
+          { t: 'd) Công cuộc công nghiệp hóa của Liên Xô hoàn toàn thất bại vào thập niên 1930.', a: false }
+        ]
+      },
+      {
+        title: 'Câu 3. Tư liệu về hệ thống xã hội chủ nghĩa sau CTTG II (Nguyễn Quang Ngọc, 2023, tr. 72)',
+        quote: '“Sau Chiến tranh thế giới thứ hai, hệ thống xã hội chủ nghĩa không ngừng mở rộng ra nhiều nước ở châu Âu, châu Á và một phần châu Mỹ La-tinh. Sự ra đời của các nước xã hội chủ nghĩa mới như Trung Quốc, Đông Đức, Ba Lan, Tiệp Khắc đã thay đổi cục diện chính trị thế giới, hình thành trật tự hai cực do Liên Xô và Mỹ đứng đầu.”',
+        items: [
+          { t: 'a) Sau Chiến tranh thế giới thứ hai, chủ nghĩa xã hội chỉ giới hạn ở phạm vi nước Nga.', a: false },
+          { t: 'b) Sự mở rộng của hệ thống xã hội chủ nghĩa đã góp phần thay đổi trật tự thế giới.', a: true },
+          { t: 'c) Trật tự thế giới hai cực hình thành với hai cực là Mỹ và Liên Xô.', a: true },
+          { t: 'd) Các nước xã hội chủ nghĩa mới như Trung Quốc, Đông Đức, Ba Lan đều gia nhập NATO ngay sau chiến tranh.', a: false }
+        ]
+      },
+      {
+        title: 'Câu 4. Tư liệu về công cuộc đổi mới từ thập niên 1990 (Immanuel Wallerstein, 2004, tr. 178-179)',
+        quote: '“Quá trình đổi mới ở các quốc gia xã hội chủ nghĩa từ thập niên 1990 đã mang lại những kết quả kinh tế đáng ghi nhận. Các mô hình phát triển kinh tế kết hợp giữa kế hoạch nhà nước với cơ chế thị trường được vận dụng linh hoạt, góp phần thúc đẩy tăng trưởng kinh tế và nâng cao đời sống nhân dân.”',
+        items: [
+          { t: 'a) Các quốc gia xã hội chủ nghĩa sau năm 1991 hoàn toàn từ bỏ vai trò điều tiết của nhà nước trong kinh tế.', a: false },
+          { t: 'b) Mô hình kinh tế thị trường định hướng xã hội chủ nghĩa là sự kết hợp giữa cơ chế thị trường và quản lý nhà nước.', a: true },
+          { t: 'c) Việc đổi mới kinh tế đã góp phần thúc đẩy tăng trưởng và cải thiện đời sống ở nhiều nước xã hội chủ nghĩa.', a: true },
+          { t: 'd) Các nước xã hội chủ nghĩa sau năm 1991 chủ trương quay trở lại mô hình kinh tế bao cấp cứng nhắc.', a: false }
+        ]
+      },
+      {
+        title: 'Câu 5. Tư liệu về thách thức trong quá trình đổi mới (Samuel Huntington, 1991, tr. 234-235)',
+        quote: '“Bên cạnh những thành tựu về kinh tế, các quốc gia xã hội chủ nghĩa cũng đối mặt với nhiều thách thức mới như chênh lệch giàu nghèo, vấn đề dân chủ hóa xã hội, và yêu cầu hiện đại hóa hệ thống chính trị. Quá trình đổi mới, do vậy, không chỉ giới hạn ở lĩnh vực kinh tế mà còn đòi hỏi cải cách đồng bộ về chính trị và xã hội.”',
+        items: [
+          { t: 'a) Các quốc gia xã hội chủ nghĩa chỉ cần tập trung vào đổi mới kinh tế, không cần thay đổi chính trị - xã hội.', a: false },
+          { t: 'b) Vấn đề chênh lệch giàu nghèo là một trong những thách thức lớn của các nước xã hội chủ nghĩa trong quá trình đổi mới.', a: true },
+          { t: 'c) Yêu cầu cải cách chính trị, hiện đại hóa hệ thống chính trị là một nội dung cần thiết trong quá trình đổi mới.', a: true },
+          { t: 'd) Quá trình đổi mới chỉ mang lại thành công tuyệt đối, không hề có thách thức nào đối với các nước xã hội chủ nghĩa.', a: false }
+        ]
+      },
+      {
+        title: 'Câu 6. Tư liệu về hội nhập kinh tế quốc tế (Nguyễn Quang Ngọc, 2023, tr. 96-97)',
+        quote: '“Trong bối cảnh toàn cầu hóa, các nước xã hội chủ nghĩa còn lại đã chủ động hội nhập kinh tế quốc tế, tham gia các tổ chức như WTO, ASEAN, SCO... nhằm thúc đẩy phát triển trong nước. Tuy nhiên, trong quá trình hội nhập, họ cũng phải đối mặt với áp lực từ bên ngoài về cải cách thể chế và vấn đề bảo vệ bản sắc chế độ.”',
+        items: [
+          { t: 'a) Các nước xã hội chủ nghĩa hoàn toàn đứng ngoài các quá trình hội nhập kinh tế quốc tế.', a: false },
+          { t: 'b) Việc gia nhập các tổ chức quốc tế như WTO, ASEAN là nhằm thúc đẩy phát triển kinh tế trong nước.', a: true },
+          { t: 'c) Hội nhập quốc tế vừa mở ra cơ hội, vừa đặt ra thách thức cho các nước xã hội chủ nghĩa.', a: true },
+          { t: 'd) Các nước xã hội chủ nghĩa dễ dàng hội nhập mà không gặp bất kỳ sức ép nào về cải cách thể chế.', a: false }
+        ]
+      }
+    ],
+    essays: [
+      {
+        title: 'Tự luận 1 — Bài 4 (Phần 3): Chủ nghĩa xã hội từ năm 1991 đến nay',
+        points: [
+          'Bối cảnh: Sau sự sụp đổ của mô hình CNXH ở Đông Âu và Liên Xô (1989–1991), các nước CNXH còn lại (Trung Quốc, Việt Nam, Lào, Cu-ba...) kiên định con đường đi lên CNXH và đẩy mạnh cải cách, đổi mới.',
+          'Thành tựu tiêu biểu: Trung Quốc thực hiện Cải cách mở cửa (từ 1978), xây dựng CNXH đặc sắc Trung Quốc, trở thành nền kinh tế lớn thứ hai thế giới; Việt Nam tiến hành Đổi mới (từ 1986), đạt tăng trưởng kinh tế cao, đời sống nhân dân cải thiện; Lào và Cu-ba từng bước đổi mới và vượt qua khó khăn.',
+          'Ý nghĩa: Khẳng định sức sống của chủ nghĩa xã hội trong thời đại mới, chứng minh con đường đi lên CNXH phù hợp với thực tiễn từng quốc gia.'
+        ]
+      },
+      {
+        title: 'Tự luận 2 — Bài 5: Quá trình xâm lược và cai trị của chủ nghĩa thực dân ở Đông Nam Á',
+        points: [
+          'Quá trình xâm lược: Từ thế kỉ XVI đến đầu thế kỉ XX, thực dân phương Tây lần lượt xâm lược Đông Nam Á: Tây Ban Nha rồi Mỹ chiếm Phi-líp-pin; Hà Lan chiếm In-đô-nê-xi-a; Anh chiếm Mã Lai, Miến Điện, Xin-ga-po, Bru-nây; Pháp chiếm ba nước Đông Dương (Việt Nam, Lào, Cam-pu-chia); riêng Xiêm (Thái Lan) giữ được độc lập tương đối nhờ cải cách của vua Ra-ma V và chính sách ngoại giao mềm dẻo.',
+          'Chính sách cai trị: Về chính trị thực hiện chính sách “chia để trị”, nắm mọi quyền hành; về kinh tế vơ vét tài nguyên, biến thuộc địa thành nơi cung cấp nguyên liệu và thị trường tiêu thụ; về văn hóa - xã hội thi hành chính sách ngu dân, nô dịch.'
+        ]
+      }
+    ],
+    flashcards: [
+      ['30 - 12 - 1922', 'Thành lập Liên bang Cộng hòa Xã hội Chủ nghĩa Xô viết (4 nước ban đầu).'],
+      ['Tháng 1 - 1924', 'Thông qua Hiến pháp đầu tiên của Liên Xô, hoàn thành lập Nhà nước Liên bang.'],
+      ['26 - 10 - 1917', 'Chính quyền Xô viết ban hành Sắc lệnh Hòa bình và Sắc lệnh Ruộng đất.'],
+      ['Năm 1978', 'Trung Quốc tiến hành Cải cách mở cửa, xây dựng CNXH đặc sắc Trung Quốc.'],
+      ['Năm 1986', 'Việt Nam bắt đầu công cuộc Đổi mới toàn diện đất nước.'],
+      ['Nước duy nhất ở ĐNA không bị biến thành thuộc địa', 'Xiêm (Thái Lan) nhờ cải cách của Ra-ma V và ngoại giao khôn khéo.']
+    ]
+  },
+
+  tech: {
+    name: 'Công nghệ 11',
+    color: 'cyan',
+    badge: 'CƠ KHÍ CHẾ TẠO · VẬT LIỆU & GIA CÔNG',
+    desc: 'Trọn bộ 70 câu trắc nghiệm nhiều lựa chọn, 7 câu Đúng/Sai (28 ý) & 6 câu tự luận có gợi ý chuẩn.',
+    mcqs: [
+      { q: 'Câu 1. Cơ khí chế tạo nghiên cứu và thực hiện những quá trình nào?', o: ['Thiết kế, chế tạo, vận hành, bảo dưỡng, sửa chữa các máy, thiết bị, chi tiết phục vụ cho sản xuất và cho đời sống của con người', 'Thiết kế, thi công, vận hành, sửa chữa các chi tiết phục vụ cho sản xuất và cho đời sống của con người', 'Thiết kế, lắp đặt, sửa chữa, bảo dưỡng các thiết bị, chi tiết phục vụ cho sản xuất và cho đời sống của con người', 'Chế tạo, vận hành, bảo dưỡng, sửa chữa các máy móc phục vụ cho sản xuất và cho đời sống của con người.'], a: 0, e: 'Cơ khí chế tạo bao gồm đầy đủ: thiết kế, chế tạo, vận hành, bảo dưỡng, sửa chữa máy móc thiết bị.' },
+      { q: 'Câu 2. Bước đầu tiên trong quy trình chế tạo cơ khí là:', o: ['Đọc bản vẽ chi tiết', 'Chế tạo phôi', 'Xử lí và bảo vệ bề mặt của sản phẩm', 'Lắp ráp và kiểm tra chất lượng sản phẩm'], a: 0, e: 'Bước đầu tiên trong quy trình chế tạo cơ khí là đọc bản vẽ chi tiết.' },
+      { q: 'Câu 3. Cơ khí giúp cho lao động và sinh hoạt của con người:', o: ['Nhẹ nhàng', 'Thú vị', 'Nhẹ nhàng và thú vị', 'Đáp án khác'], a: 2, e: 'Cơ khí giúp lao động và sinh hoạt của con người trở nên nhẹ nhàng và thú vị hơn.' },
+      { q: 'Câu 4. Đối tượng lao động của ngành cơ khí chế tạo là gì?', o: ['Vật liệu kim loại và hợp kim', 'Vật liệu phi kim loại', 'Các vật liệu cơ khí', 'Vật liệu kim loại và phi kim loại'], a: 2, e: 'Đối tượng lao động của ngành cơ khí chế tạo là các vật liệu cơ khí.' },
+      { q: 'Câu 5. Công cụ lao động của ngành cơ khí chế tạo là:', o: ['Các máy công cụ như tiện, phay, bào, hàn,...', 'Các bản vẽ kĩ thuật, quy trình gia công sản phẩm,...', 'Các chi tiết máy của các máy móc sản xuất', 'Các vật liệu cơ khí, vật liệu phi kim loại,...'], a: 0, e: 'Công cụ lao động là các máy công cụ như tiện, phay, bào, hàn,...' },
+      { q: 'Câu 6. Để sản xuất ra sản phẩm trong ngành cơ khí chế tạo đòi hỏi phải có những gì?', o: ['Các bản vẽ kĩ thuật', 'Các quy trình gia công sản phẩm', 'Các công cụ lao động của ngành cơ khí', 'Hồ sơ kĩ thuật gồm các bản vẽ kĩ thuật, quy trình gia công sản phẩm,...'], a: 3, e: 'Cần có hồ sơ kĩ thuật gồm các bản vẽ kĩ thuật, quy trình gia công sản phẩm,...' },
+      { q: 'Câu 7. Điền vào chỗ trống: “Chế tạo ra các ....... phục vụ nghiên cứu, chinh phục thiên nhiên, vũ trụ”', o: ['công cụ, máy', 'đồ dùng, dụng cụ', 'thiết bị, máy và công cụ', 'Đồ dùng, thiết bị'], a: 2, e: 'Cụm từ chuẩn SGK: “thiết bị, máy và công cụ”.' },
+      { q: 'Câu 8. Công cụ lao động của ngành cơ khí chế tạo là:', o: ['Các máy công cụ như tiện, phay, bào, hàn,...', 'Các bản vẽ kĩ thuật, quy trình gia công sản phẩm,...', 'Các chi tiết máy của các máy móc sản xuất', 'Các vật liệu cơ khí, vật liệu phi kim loại,...'], a: 0, e: 'Các máy công cụ như tiện, phay, bào, hàn,...' },
+      { q: 'Câu 9. Nghề nghiệp trong lĩnh vực cơ khí gắn với những công việc nào? Chọn đáp án đúng nhất', o: ['Thiết kế sản phẩm cơ khí; Gia công cơ khí; Bảo dưỡng thiết bị cơ khí', 'Thiết kế sản phẩm cơ khí; Lắp ráp sản phẩm cơ khí; Bảo dưỡng thiết bị cơ khí', 'Thiết kế sản phẩm cơ khí; Gia công cơ khí; Lắp ráp sản phẩm cơ khí; Bảo dưỡng và sửa chữa thiết bị cơ khí', 'Thiết kế sản phẩm cơ khí; Lắp ráp sản phẩm cơ khí; Bảo dưỡng và sửa chữa thiết bị cơ khí'], a: 2, e: 'Gồm 4 nhóm công việc chính: Thiết kế; Gia công; Lắp ráp; Bảo dưỡng và sửa chữa thiết bị cơ khí.' },
+      { q: 'Câu 10. Gia công cơ khí là gì?', o: ['là quá trình chế tạo sản phẩm cơ khí', 'là quá trình nghiên cứu, thiết kế tính toán kích thước và các thông số của các chi tiết máy để đảm bảo yêu cầu kinh tế - kĩ thuật đặt ra.', 'là giai đoạn cuối cùng của quá trình sản xuất nhằm tổ hợp các chi tiết thành thiết bị hoặc sản phẩm hoàn chỉnh', 'là công việc chăm sóc, thực hiện kiểm tra, chẩn đoán trạng thái kĩ thuật'], a: 0, e: 'Gia công cơ khí là quá trình chế tạo sản phẩm cơ khí từ vật liệu cơ khí.' },
+      { q: 'Câu 11. Hoạt động thiết kế cơ khí chế tạo là gì?', o: ['là quá trình chế tạo sản phẩm cơ khí', 'là quá trình nghiên cứu, thiết kế tính toán kích thước và các thông số của các chi tiết máy để đảm bảo yêu cầu kinh tế - kĩ thuật đặt ra.', 'là giai đoạn cuối cùng của quá trình sản xuất nhằm tổ hợp các chi tiết thành thiết bị hoặc sản phẩm hoàn chỉnh', 'là công việc chăm sóc, thực hiện kiểm tra, chẩn đoán trạng thái kĩ thuật'], a: 1, e: 'Thiết kế cơ khí là nghiên cứu, tính toán kích thước và thông số của chi tiết máy.' },
+      { q: 'Câu 12. Hình ảnh kỹ sư cầm bản vẽ chi tiết cùng thước cặp và ổ bi thể hiện công việc nào trong lĩnh vực cơ khí chế tạo?', o: ['Thiết kế sản phẩm cơ khí', 'Gia công cơ khí', 'Lắp ráp sản phẩm cơ khí', 'Bảo dưỡng và sửa chữa thiết bị cơ khí'], a: 0, e: 'Hình ảnh đọc/lập bản vẽ kĩ thuật và tính toán thông số là công việc Thiết kế sản phẩm cơ khí.' },
+      { q: 'Câu 13. Quá trình nào là giai đoạn chủ yếu của quá trình sản xuất?', o: ['Quá trình thiết kế sản phẩm cơ khí', 'Quá trình gia công cơ khí', 'Quá trình lắp ráp sản phẩm cơ khí', 'Quá trình bảo dưỡng, sửa chữa thiết bị cơ khí'], a: 1, e: 'Gia công cơ khí là giai đoạn chủ yếu của quá trình sản xuất cơ khí.' },
+      { q: 'Câu 14. “Kiểm tra khả năng làm việc của thiết bị định kì” là công việc thuộc nhóm hoạt động nào?', o: ['Thiết kế sản phẩm cơ khí', 'Gia công cơ khí', 'Lắp ráp sản phẩm cơ khí', 'Bảo dưỡng, sửa chữa thiết bị cơ khí'], a: 3, e: 'Kiểm tra định kì thuộc hoạt động Bảo dưỡng, sửa chữa thiết bị cơ khí.' },
+      { q: 'Câu 15. Căn cứ vào cấu tạo và tính chất, vật liệu cơ khí được chia làm mấy nhóm?', o: ['2 nhóm', '3 nhóm', '4 nhóm', '5 nhóm'], a: 1, e: 'Chia làm 3 nhóm: Vật liệu kim loại và hợp kim, Vật liệu phi kim loại, Vật liệu mới.' },
+      { q: 'Câu 16. Vật liệu mới là gì?', o: ['Các loại vật liệu không nằm trong danh mục vật liệu truyền thống', 'Các loại vật liệu tương tự như vật liệu phi kim loại đang được sử dụng trong sản xuất cơ khí', 'Các loại vật liệu có tính cơ học như: độ cứng, tính chất nhiệt, điện', 'Các loại vật liệu có độ bền cao, chi phí thấp'], a: 0, e: 'Vật liệu mới là các vật liệu không nằm trong danh mục vật liệu truyền thống đang dùng.' },
+      { q: 'Câu 17. Nhóm vật liệu nào được sử dụng phổ biến trong sản xuất cơ khí?', o: ['Vật liệu kim loại và hợp kim', 'Vật liệu phi kim loại và hợp kim', 'Vật liệu phi kim loại và vật liệu mới', 'Vật liệu kim loại và vật liệu phi kim loại'], a: 0, e: 'Vật liệu kim loại và hợp kim được sử dụng phổ biến nhất trong cơ khí.' },
+      { q: 'Câu 18. Sắt, đồng, nhôm thuộc loại vật liệu nào?', o: ['Vật liệu kim loại và hợp kim', 'Vật liệu phi kim loại', 'Vật liệu mới', 'Vật liệu kim loại'], a: 0, e: 'Sắt, đồng, nhôm thuộc nhóm vật liệu kim loại và hợp kim.' },
+      { q: 'Câu 19. Điền từ thích hợp vào dấu “...”: Vật liệu cơ khí là vật liệu được sử dụng trong ....... cơ khí để tạo nên các sản phẩm như: thiết bị máy móc trong công nghiệp, nông nghiệp, giao thông vận tải,...', o: ['sản xuất', 'công nghiệp', 'thiết kế sản phẩm', 'bảo trì các thiết bị'], a: 0, e: 'Từ cần điền là “sản xuất”.' },
+      { q: 'Câu 20. Tính chất nào sau đây thuộc tính cơ học của vật liệu cơ khí?', o: ['Độ cứng, tính dẻo, tính bền', 'Tính dẫn điện, tính dẫn nhiệt', 'Tính chịu mòn hóa học từ môi trường', 'Tính dẻo, tính dẫn điện, tính dẫn nhiệt'], a: 0, e: 'Tính cơ học gồm: độ cứng, tính dẻo, tính bền, độ dai va đập...' },
+      { q: 'Câu 21. Sắt và hợp kim của sắt gồm những loại nào?', o: ['Gang, thép carbon, thép hợp kim, nhôm', 'Gang, thép carbon, nhôm, nickel', 'Thép hợp kim, nhôm và hợp kim của nhôm', 'Gang, thép carbon, thép hợp kim'], a: 3, e: 'Nhóm sắt và hợp kim của sắt gồm: gang, thép carbon và thép hợp kim.' },
+      { q: 'Câu 22. Vật liệu nào sau đây thuộc nhóm sắt và hợp kim của sắt?', o: ['Nhôm', 'Gang', 'Đồng', 'Nickel'], a: 1, e: 'Gang là hợp kim của sắt và carbon (hàm lượng C > 2,14%).' },
+      { q: 'Câu 23. Tính chất vật lí cơ bản của kim loại thể hiện qua đâu?', o: ['Khối lượng riêng, nhiệt độ nóng chảy, tính giãn nở, tính dẫn nhiệt', 'Khối lượng riêng, nhiệt độ nóng chảy, tính chịu ăn mòn', 'Tính giãn nở, tính dẫn nhiệt, tính đàn hồi, độ bền', 'Tính giãn nở, tính dẫn nhiệt, tính dẫn điện, tính chịu ăn mòn'], a: 0, e: 'Tính chất vật lí gồm: khối lượng riêng, nhiệt độ nóng chảy, tính giãn nở, dẫn nhiệt, dẫn điện.' },
+      { q: 'Câu 24. Thép carbon là hợp kim của sắt và carbon với hàm lượng carbon:', o: ['Nhỏ hơn 2,14%', 'Từ 2,14% đến 4,3%', 'Lớn hơn 4,3%', 'Một đáp án khác'], a: 0, e: 'Thép carbon có hàm lượng carbon nhỏ hơn 2,14%.' },
+      { q: 'Câu 25. Mỗi kim loại và hợp kim có các tính chất cơ học cao hơn hay thấp hơn dựa vào:', o: ['Thành phần của mỗi kim loại và hợp kim', 'Tên gọi của mỗi kim loại và hợp kim', 'Đặc điểm của mỗi kim loại và hợp kim', 'Dựa vào quy ước của mỗi kim loại và hợp kim'], a: 0, e: 'Thành phần hóa học và cấu trúc quyết định tính chất cơ học của kim loại và hợp kim.' },
+      { q: 'Câu 26. Người ta thường dựa vào đặc điểm nào để nhận biết gang?', o: ['Dựa vào tính đàn hồi của vật liệu', 'Dựa vào độ dẻo của vật liệu', 'Dựa vào màu xám ở mặt gãy', 'Dựa vào màu đen ở mặt gãy'], a: 2, e: 'Gang có màu xám đặc trưng ở mặt gãy.' },
+      { q: 'Câu 27. Tại sao sắt và hợp kim của sắt được sử dụng trong cơ khí nhiều hơn kim loại và hợp kim màu?', o: ['Do sắt và hợp kim của sắt rẻ hơn kim loại và hợp kim màu', 'Do sắt và hợp kim của sắt có độ bền cao', 'Do sắt và hợp kim của sắt có khả năng chống ăn mòn', 'Do sắt và hợp kim của sắt có tính trang trí cao.'], a: 1, e: 'Sắt và hợp kim của sắt có độ bền cao và cơ tính đa dạng phù hợp chế tạo máy.' },
+      { q: 'Câu 28. Bánh răng khi làm việc nên dễ bị mẻ răng, vậy cần nâng cao cơ tính nào của vật liệu làm bánh răng để tránh bị nứt?', o: ['Độ cứng', 'Độ dẻo', 'Độ dai va đập', 'Độ bền'], a: 2, e: 'Cần nâng cao độ dai va đập để chịu tải trọng động và tránh nứt, mẻ răng.' },
+      { q: 'Câu 29. Phi kim loại nào dưới đây ở thể lỏng ở nhiệt độ phòng?', o: ['Thủy ngân', 'Brom', 'Nitơ', 'Cao su'], a: 1, e: 'Brom (Br₂) là phi kim duy nhất ở thể lỏng ở nhiệt độ phòng (thủy ngân là kim loại).' },
+      { q: 'Câu 30. Tính chất vật lí của vật liệu phi kim loại:', o: ['Khối lượng riêng lớn, cách điện, cách nhiệt, nóng chảy ở nhiệt độ thấp', 'Khối lượng riêng thấp, cách điện, cách nhiệt, nóng chảy ở nhiệt độ thấp', 'Khối lượng riêng cao, cách điện, cách nhiệt, nóng chảy ở nhiệt độ cao', 'Khối lượng riêng thấp, cách điện, cách nhiệt, nóng chảy ở nhiệt độ cao'], a: 1, e: 'Phi kim loại có khối lượng riêng thấp, cách điện, cách nhiệt tốt và nóng chảy ở nhiệt độ thấp.' },
+      { q: 'Câu 31. Độ giãn dài khi kéo của cao su đạt mức bao nhiêu %?', o: ['500% - 600%', '600% - 700%', '700% - 800%', '800% - 900%'], a: 2, e: 'Độ giãn dài khi kéo của cao su đạt khoảng 700% – 800%.' },
+      { q: 'Câu 32. Vật liệu phi kim loại có khối lượng riêng dao động trong khoảng nào?', o: ['0,7 g/cm³ - 1,5 g/cm³', '0,7 g/cm³ - 2 g/cm³', '0,9 g/cm³ - 1,5 g/cm³', '0,9 g/cm³ - 2 g/cm³'], a: 3, e: 'Khối lượng riêng vật liệu phi kim loại khoảng 0,9 g/cm³ đến 2 g/cm³.' },
+      { q: 'Câu 33. Chất lượng của vật liệu phi kim bị giảm dần do nguyên nhân gì?', o: ['Bị oxi hóa theo thời gian', 'Bị biến dạng theo thời gian', 'Bị lão hóa dưới tác dụng của nhiệt độ, độ ẩm, tia cực tím, bức xạ,...', 'Bị ăn mòn trong các môi trường acid, muối,...'], a: 2, e: 'Phi kim bị lão hóa dưới tác dụng của nhiệt độ, độ ẩm, tia UV, bức xạ...' },
+      { q: 'Câu 34. Đặc điểm của nhựa nhiệt rắn:', o: ['Chịu được nhiệt độ cao, có độ bền cao, không có khả năng tái sinh', 'Chịu được nhiệt độ cao, có độ bền cao, có khả năng chế biến lại', 'Có nhiệt độ nóng chảy thấp, không bị oxi hóa, không có khả năng tái sinh', 'Có nhiệt độ nóng chảy thấp, không bị oxi hóa, có khả năng chế biến lại'], a: 0, e: 'Nhựa nhiệt rắn chịu nhiệt tốt, độ bền cao và không có khả năng tái sinh.' },
+      { q: 'Câu 35. Nguồn gốc của cao su nhân tạo được chế biến từ đâu? Chọn câu trả lời đúng nhất.', o: ['Than đá', 'Dầu mỏ', 'Cây cao su', 'Than đá và dầu mỏ'], a: 3, e: 'Cao su nhân tạo được tổng hợp từ than đá và dầu mỏ.' },
+      { q: 'Câu 36. Cao su không có tính chất nào sau đây:', o: ['Tính đàn hồi cao', 'Tính cách nhiệt', 'Tính cách âm cao', 'Tính dẫn điện'], a: 3, e: 'Cao su cách điện, không có tính dẫn điện.' },
+      { q: 'Câu 37. Vật liệu composite là gì?', o: ['Vật liệu được tổ hợp từ hai hay nhiều loại vật liệu thành phần khác nhau trong đó bao gồm vật liệu cốt và vật liệu nền', 'Vật liệu có cấu trúc hạt tinh thể có kích thước cỡ nanômét', 'Vật liệu có tính biến thiên có thể thay đổi liên tục các tính chất của vật liệu trong không gian', 'Vật liệu có thể ghi nhớ được hình dạng ban đầu của nó'], a: 0, e: 'Composite gồm hai thành phần chính: vật liệu nền và vật liệu cốt.' },
+      { q: 'Câu 38. Vật liệu hợp kim nhớ hình là gì?', o: ['Vật liệu được tổ hợp từ hai hay nhiều loại vật liệu thành phần khác nhau trong đó bao gồm vật liệu cốt và vật liệu nền', 'Vật liệu có cấu trúc hạt tinh thể có kích thước cỡ nanômét', 'Vật liệu có tính biến thiên có thể thay đổi liên tục các tính chất của vật liệu trong không gian', 'Vật liệu có thể ghi nhớ được hình dạng ban đầu của nó'], a: 3, e: 'Hợp kim nhớ hình có khả năng khôi phục lại hình dạng ban đầu khi gia nhiệt thích hợp.' },
+      { q: 'Câu 39. “Vật liệu có cơ tính biến thiên” còn có tên gọi khác là gì?', o: ['Vật liệu composite', 'Vật liệu composite tiên tiến', 'Vật liệu hợp kim nhớ hình', 'Một đáp án khác'], a: 3, e: 'Tên gọi khác là Vật liệu chức năng phân cấp (FGM — một đáp án khác).' },
+      { q: 'Câu 40. Vật liệu Composite không có tính chất nào sau đây:', o: ['Có độ cứng, độ bền cao', 'Có khả năng chịu nhiệt', 'Có khối lượng riêng lớn', 'Có tính chống ăn mòn tốt'], a: 2, e: 'Composite nhẹ (khối lượng riêng nhỏ), không có khối lượng riêng lớn.' },
+      { q: 'Câu 41. Các chi tiết làm bằng hợp kim nhớ hình khi bị biến dạng bởi tác động ngoại lực sẽ khôi phục lại hình dạng ban đầu nhờ một quá trình ....... thích hợp', o: ['Cơ nhiệt', 'Điện nhiệt', 'Điện quang', 'Điện cơ'], a: 0, e: 'Khôi phục hình dạng ban đầu nhờ một quá trình cơ nhiệt thích hợp.' },
+      { q: 'Câu 42. Hình ảnh bàn tay robot sinh học (bionic hand) là ứng dụng của vật liệu cơ khí nào?', o: ['Vật liệu nano', 'Vật liệu composite', 'Vật liệu nhựa nhiệt dẻo', 'Vật liệu hợp kim nhớ hình'], a: 3, e: 'Các cơ cấu chấp hành trong bàn tay robot sinh học ứng dụng vật liệu hợp kim nhớ hình.' },
+      { q: 'Câu 43. Vật liệu cốt trong vật liệu composite được hiểu là những vật liệu như thế nào?', o: ['có tác dụng liên kết các vật liệu thành phần với nhau', 'có tác dụng tăng độ bền', 'có tác dụng thay đổi tính chất của vật liệu', 'có tác dụng tránh ăn mòn'], a: 1, e: 'Vật liệu cốt (sợi thủy tinh, sợi carbon...) giúp tăng độ bền và độ cứng cho composite.' },
+      { q: 'Câu 44. Vật liệu nền trong vật liệu composite được hiểu là những vật liệu như thế nào?', o: ['Có tác dụng tăng độ bền', 'Có tác dụng liên kết vật liệu cốt lại với nhau', 'Có tác dụng phân tách vật liệu cốt với nhau', 'Có tác dụng thay đổi tính chất của vật liệu'], a: 1, e: 'Vật liệu nền liên kết các vật liệu cốt lại với nhau tạo thành khối thống nhất.' },
+      { q: 'Câu 45. Phương pháp phân loại gia công cơ khí là:', o: ['Phân loại theo ứng dụng của sản phẩm cơ khí', 'Phân loại theo công nghệ gia công', 'Phân loại theo màu sắc sản phẩm', 'Phân loại theo nguồn gốc sản phẩm'], a: 1, e: 'Phân loại theo công nghệ gia công (có phoi / không phoi) hoặc lịch sử phát triển.' },
+      { q: 'Câu 46. Phân loại theo lịch sử phát triển của công nghệ gia công gồm:', o: ['Gia công cơ khí không phoi và gia công cơ khí có phoi', 'Gia công cơ khí không phoi và gia công cơ khí truyền thống', 'Gia công cơ khí truyền thống và gia công cơ khí có phoi', 'Gia công cơ khí truyền thống và gia công cơ khí hiện đại'], a: 3, e: 'Theo lịch sử phát triển gồm: gia công cơ khí truyền thống và gia công cơ khí hiện đại.' },
+      { q: 'Câu 47. Phương pháp gia công cơ khí nào thuộc phương pháp gia công mới?', o: ['Gia công cơ khí không phoi', 'Gia công cơ khí có phoi', 'Gia công cơ khí bằng tia lửa điện', 'Gia công cơ khí bằng phương pháp bào'], a: 2, e: 'Gia công bằng tia lửa điện (EDM), laser, siêu âm... là phương pháp gia công hiện đại/mới.' },
+      { q: 'Câu 48. Phương pháp gia công cơ khí dùng dao cắt gọt trên máy tiện/phay/đúc là phương pháp nào?', o: ['Phương pháp tiện', 'Phương pháp phay', 'Phương pháp đúc', 'Phương pháp rèn'], a: 0, e: 'Hình minh họa trục bậc trên máy tiện thể hiện Phương pháp tiện.' },
+      { q: 'Câu 49. Phương pháp gia công cơ khí không phoi nào cho sản phẩm có độ chính xác cũng như độ nhẵn bề mặt cao?', o: ['Phương pháp đập nóng', 'Phương pháp hàn', 'Phương pháp đập nguội', 'Phương pháp đúc áp lực'], a: 3, e: 'Đúc áp lực cho vật đúc có độ chính xác và độ nhẵn bề mặt cao.' },
+      { q: 'Câu 50. Sản phẩm đúc:', o: ['Có hình dạng giống khuôn', 'Có kích thước giống khuôn', 'Có hình dạng và kích thước giống khuôn', 'Có hình dạng và kích thước của lòng khuôn'], a: 3, e: 'Vật đúc có hình dạng và kích thước của lòng khuôn.' },
+      { q: 'Câu 51. Chuyển động chính khi khoan là gì?', o: ['Chuyển động quay', 'Chuyển động tịnh tiến', 'Chuyển động quay và chuyển động tịnh tiến', 'Chuyển động quay hoặc chuyển động tịnh tiến'], a: 2, e: 'Khi khoan, mũi khoan vừa quay tròn vừa tịnh tiến dọc trục.' },
+      { q: 'Câu 52. Nhược điểm nào là của công nghệ chế tạo phôi bằng phương pháp đúc?', o: ['Không chế tạo được các vật có tính dẻo kém.', 'Không chế tạo được vật có hình dạng, kết cấu phức tạp, quá lớn.', 'Có cơ tính cao.', 'Tạo ra các khuyết tật như: rỗ khí, rỗ xỉ, lõm co, vật đúc bị nứt...'], a: 3, e: 'Đúc dễ tạo ra các khuyết tật như rỗ khí, rỗ xỉ, lõm co, nứt vật đúc...' },
+      { q: 'Câu 53. Nhược điểm của phương pháp hàn là:', o: ['Dễ bị cong', 'Dễ bị vênh', 'Dễ bị nứt', 'Dễ bị cong, vênh, nứt'], a: 3, e: 'Do nung nóng cục bộ nên vật hàn dễ bị biến dạng cong, vênh, nứt.' },
+      { q: 'Câu 54. Ưu điểm của công nghệ chế tạo phôi bằng phương pháp hàn:', o: ['mối hàn kém bền', 'mối hàn hở', 'dễ cong vênh', 'tiết kiệm kim loại'], a: 3, e: 'Hàn giúp tiết kiệm kim loại, nối được các kim loại khác nhau và tạo kết cấu phức tạp.' },
+      { q: 'Câu 55. Các chuyển động khi phay là:', o: ['Dao chuyển động quay, phôi chuyển động tịnh tiến dọc', 'Dao chuyển động quay, phôi chuyển động tịnh tiến ngang', 'Dao chuyển động tịnh tiến dọc, phôi chuyển động quay', 'Dao chuyển động tịnh tiến ngang, phôi chuyển động quay'], a: 0, e: 'Dao phay quay tròn tại chỗ, phôi chuyển động tịnh tiến (dọc, ngang, thẳng đứng).' },
+      { q: 'Câu 56. Phương pháp đúc mà khuôn chỉ sử dụng một lần:', o: ['Đúc li tâm', 'Đúc trong khuôn cát', 'Đúc trong khuôn kim loại', 'Đúc áp lực'], a: 1, e: 'Khuôn cát phải phá khuôn để lấy vật đúc nên chỉ dùng một lần.' },
+      { q: 'Câu 57. Để đúc các chi tiết có dạng tròn xoay người ta thường dùng phương pháp đúc:', o: ['Đúc li tâm', 'Đúc trong khuôn cát', 'Đúc trong khuôn kim loại', 'Đúc áp lực'], a: 0, e: 'Đúc li tâm chuyên dùng để chế tạo các chi tiết tròn xoay rỗng như ống gang, bạc lót.' },
+      { q: 'Câu 58. Máy tiện để gia công cơ khí thường là:', o: ['Dao chuyển động tịnh tiến lên xuống, phôi đứng yên', 'Dao tịnh tiến ngang dọc, phôi quay tròn tại chỗ', 'Dao quay tròn tại chỗ, phôi tịnh tiến ngang dọc lên xuống', 'Dao tịnh tiến lên xuống, phôi quay tròn, tịnh tiến ngang dọc'], a: 1, e: 'Khi tiện: phôi quay tròn tạo chuyển động cắt, dao tịnh tiến dọc và ngang.' },
+      { q: 'Câu 59. Lập quy trình công nghệ gia công chi tiết là:', o: ['Một phần của quy trình thiết kế bản vẽ kĩ thuật', 'Một phần của quy trình chế tạo cơ khí sau khi đã có bản vẽ kĩ thuật', 'Một phần của quy trình hoàn thiện sản phẩm cơ khí', 'Một phần của quy trình bảo dưỡng sản phẩm cơ khí'], a: 1, e: 'Lập quy trình công nghệ gia công được thực hiện sau khi đã có bản vẽ kĩ thuật.' },
+      { q: 'Câu 60. Bước thứ 2 của quy trình công nghệ gia công chi tiết là:', o: ['Tìm hiểu chi tiết cần gia công xác định dạng sản xuất', 'Chọn phôi và phương pháp chế tạo phôi', 'Xác định trình tự các bước gia công chi tiết', 'Tính toán lượng dư gia công, chế độ cắt và tính thời gian'], a: 1, e: 'Bước 1: Tìm hiểu chi tiết → Bước 2: Chọn phôi và phương pháp chế tạo phôi.' },
+      { q: 'Câu 61. Kĩ sư công nghệ chế tạo máy làm việc tại đâu?', o: ['Các phòng kĩ thuật hoặc xưởng sản xuất', 'Các khu công nghiệp', 'Các trường đại học', 'Các doanh nghiệp'], a: 0, e: 'Làm việc tại các phòng kĩ thuật hoặc phân xưởng sản xuất cơ khí.' },
+      { q: 'Câu 62. Trước khi chọn phôi cần làm gì?', o: ['Tìm hiểu chi tiết cần gia công xác định dạng sản xuất', 'Tính toán lượng dư gia công', 'Chọn phương pháp chế tạo phôi', 'Xác định trình tự các bước gia công chi tiết'], a: 0, e: 'Bước 1 trước khi chọn phôi là tìm hiểu chi tiết cần gia công và xác định dạng sản xuất.' },
+      { q: 'Câu 63. Bản vẽ trục bậc (Ø20, Ø15, Ø10, vát mép 2×45°, dài 30 mm): Để gia công chi tiết trên cần sử dụng phôi có dạng hình gì?', o: ['Hình tròn', 'Hình chữ nhật', 'Hình trụ', 'Hình tam giác'], a: 2, e: 'Chi tiết trục bậc tròn xoay nên sử dụng phôi dạng hình trụ đặc.' },
+      { q: 'Câu 64. Khái niệm về quá trình sản xuất cơ khí:', o: ['Quá trình con người tác động vào vật liệu cơ khí thông qua các công cụ sản xuất để tạo thành các sản phẩm hoàn chỉnh', 'Quá trình con người tác động vào dụng cụ cơ khí thông qua các công cụ sản xuất để tạo thành các sản phẩm hoàn chỉnh', 'Quá trình gia công mà khối lượng vật liệu vẫn được giữ nguyên', 'Quá trình vận hành các máy, thiết bị, chi tiết phục vụ cho sản xuất và đời sống'], a: 0, e: 'Định nghĩa chuẩn quá trình sản xuất cơ khí.' },
+      { q: 'Câu 65. Bước đầu tiên trong quá trình sản xuất cơ khí là gì?', o: ['Công nghệ chế tạo phôi', 'Gia công tạo hình sản phẩm', 'Lắp ráp sản phẩm', 'Đóng gói sản phẩm'], a: 0, e: 'Bước 1 của quá trình sản xuất cơ khí là chế tạo phôi.' },
+      { q: 'Câu 66. Phương pháp đóng gói thường gặp là gì? Chọn đáp án đúng nhất', o: ['Đóng gói bằng tay', 'Đóng gói bằng máy tự động', 'Đóng gói bằng robot công nghiệp', 'Đóng gói thủ công và đóng gói tự động'], a: 3, e: 'Gồm 2 nhóm chính: đóng gói thủ công và đóng gói tự động.' },
+      { q: 'Câu 67. “Sử dụng các phương pháp gia công vật liệu tác động vào phôi để tạo ra các chi tiết, sản phẩm đáp ứng các yêu cầu kĩ thuật” là bản chất của giai đoạn nào trong quá trình sản xuất cơ khí?', o: ['Gia công tạo hình sản phẩm', 'Xử lí và bảo vệ', 'Lắp ráp sản phẩm', 'Đóng gói sản phẩm'], a: 0, e: 'Đây là bản chất của giai đoạn Gia công tạo hình sản phẩm.' },
+      { q: 'Câu 68. Trình tự của quá trình sản xuất cơ khí là:', o: ['Gia công → chế tạo phôi → kiểm tra → lắp ráp → đóng gói', 'Gia công → chế tạo phôi → lắp ráp → kiểm tra → đóng gói', 'Chế tạo phôi → Gia công → xử lí và bảo vệ → lắp ráp → đóng gói', 'Chế tạo phôi → Gia công → lắp ráp → kiểm tra → đóng gói'], a: 2, e: 'Trình tự 5 bước chuẩn: Chế tạo phôi → Gia công → Xử lí và bảo vệ bề mặt → Lắp ráp → Đóng gói.' },
+      { q: 'Câu 69. Chọn phát biểu sai:', o: ['Một đối tượng có thể là sản phẩm của một quá trình sản xuất này nhưng nó có thể được coi là phôi hoặc bán thành phẩm trong một quá trình sản xuất khác', 'Tên gọi phôi và sản phẩm có tính chất tuyệt đối, một đối tượng đã là phôi thì không thể được gọi là sản phẩm.', 'Tên gọi phôi và sản phẩm có tính chất tương đối', 'Một đối tượng có thể vừa là phôi vừa là sản phẩm trong các quá trình sản xuất khác nhau'], a: 1, e: 'Phôi và sản phẩm chỉ mang tính tương đối (ví dụ thép tấm là sản phẩm của nhà máy luyện kim nhưng là phôi của xưởng dập).' },
+      { q: 'Câu 70. Hình ảnh công nhân mang đồ bảo hộ phun phủ lớp bảo vệ lên bề mặt sản phẩm mô tả giai đoạn nào của quá trình sản xuất cơ khí?', o: ['Chế tạo phôi', 'Gia công tạo hình sản phẩm', 'Xử lí cơ tính và bảo vệ bề mặt chi tiết', 'Lắp ráp sản phẩm'], a: 2, e: 'Phun sơn/mạ bề mặt thuộc giai đoạn Xử lí cơ tính và bảo vệ bề mặt chi tiết.' }
+    ],
+    tf: [
+      {
+        title: 'Câu 1. Nghề thiết kế sản phẩm cơ khí',
+        quote: '“Kỹ sư thiết kế cơ khí chính là những người hoạt động trong lĩnh vực cơ khí. Họ thực hiện những công việc như: gia công, lắp đặt và thiết kế các thiết bị máy móc, cơ khí. Họ đảm nhận vai trò quản lý và điều hành về kỹ thuật tại các công ty chuyên hoạt động trong lĩnh vực sản xuất, kinh doanh và các dịch vụ về cơ khí.”',
+        items: [
+          { t: 'a) Thiết kế sản phẩm cơ khí chỉ liên quan đến việc lựa chọn vật liệu mà không cần tính toán kích thước hay thông số kỹ thuật.', a: false },
+          { t: 'b) Người thiết kế sản phẩm cơ khí có thể sử dụng các phần mềm như Solidworks, AutoCAD để hỗ trợ công việc.', a: true },
+          { t: 'c) Người thực hiện thiết kế cơ khí không cần am hiểu về quy trình sản xuất hay lắp ghép các chi tiết.', a: false },
+          { t: 'd) Kỹ sư cơ điện tử cũng có thể làm công việc thiết kế sản phẩm cơ khí.', a: true }
+        ]
+      },
+      {
+        title: 'Câu 2. Nghề lắp ráp sản phẩm cơ khí',
+        items: [
+          { t: 'a) Quá trình gia công cơ khí là giai đoạn cuối cùng của quá trình sản xuất nhằm tổ hợp các chi tiết thành sản phẩm hoàn chỉnh.', a: false },
+          { t: 'b) Người thực hiện công việc lắp ráp sản phẩm cơ khí cần có kiến thức về quy trình sản xuất cơ khí, truyền động và lắp ghép các chi tiết.', a: true },
+          { t: 'c) Những người làm công việc lắp ráp cơ khí không cần tuân thủ các quy tắc an toàn lao động.', a: false },
+          { t: 'd) Ngành công nghệ kỹ thuật nhiệt cũng thuộc nhóm ngành đào tạo dành cho người thực hiện công việc lắp ráp cơ khí.', a: true }
+        ]
+      },
+      {
+        title: 'Câu 3. Khái niệm vật liệu mới',
+        items: [
+          { t: 'a) Vật liệu mới chỉ được phát triển từ các hợp chất tự nhiên đã có sẵn trong tự nhiên.', a: false },
+          { t: 'b) Vật liệu mới có thể có tính năng vượt trội so với các vật liệu truyền thống, như độ bền cao, nhẹ, chịu nhiệt tốt và tính dẫn điện tốt.', a: true },
+          { t: 'c) Vật liệu mới chỉ có ứng dụng trong các ngành công nghiệp cao cấp như hàng không, vũ trụ và y tế.', a: false },
+          { t: 'd) Các vật liệu mới thường được phát triển với mục tiêu tăng cường tính bền vững và giảm thiểu tác động xấu đến môi trường.', a: true }
+        ]
+      },
+      {
+        title: 'Câu 4. Vật liệu composite',
+        quote: '“Vật liệu composite, còn gọi là Vật liệu tổ hợp (Vật liệu hợp thành), Vật liệu compozit, hay composite là vật liệu tổng hợp từ hai hay nhiều vật liệu khác nhau tạo nên vật liệu mới có tính chất vượt trội hơn hẳn so với các vật liệu ban đầu, khi những vật liệu này làm việc riêng rẽ.”',
+        items: [
+          { t: 'a) Vật liệu composite được tổ hợp từ hai hay nhiều loại vật liệu khác nhau, trong đó có vật liệu cốt giúp tăng độ bền và vật liệu nền giúp liên kết các vật liệu cốt lại với nhau.', a: true },
+          { t: 'b) Trong công nghiệp robot, vật liệu composite được dùng để chế tạo các chi tiết của robot, bao gồm cả cánh tay robot và các bộ phận chuyển động khác.', a: true },
+          { t: 'c) Vật liệu composite có khối lượng riêng nhỏ, không lớn như trong câu.', a: true },
+          { t: 'd) Vật liệu composite thực sự được ứng dụng trong ngành chế tạo máy để chế tạo các dụng cụ cắt gọt, trục truyền, bánh răng và các thiết bị cơ khí khác.', a: true }
+        ]
+      },
+      {
+        title: 'Câu 5. Quy trình công nghệ gia công chi tiết (các bước)',
+        items: [
+          { t: 'a) Bước đầu tiên để lập quy trình công nghệ gia công chi tiết là phải chọn phôi và phương pháp chế tạo phôi.', a: false },
+          { t: 'b) Việc xác định trình tự gia công chi tiết được thực hiện tại bước cuối cùng.', a: false },
+          { t: 'c) Trong bước cuối, cần lựa chọn thiết bị, dụng cụ gia công, tính toán gia công, tính toán thời gian,...', a: true },
+          { t: 'd) Bước thứ hai cần tìm hiểu chi tiết cần gia công, xác định dạng sản xuất.', a: false }
+        ]
+      },
+      {
+        title: 'Câu 6. Vai trò của quy trình công nghệ gia công chi tiết',
+        items: [
+          { t: 'a) Quy trình công nghệ gia công chi tiết không ảnh hưởng đến chất lượng sản phẩm cuối cùng.', a: false },
+          { t: 'b) Việc chọn phôi liệu phù hợp là một bước quan trọng trong quy trình công nghệ gia công chi tiết.', a: true },
+          { t: 'c) Quy trình công nghệ gia công chỉ áp dụng cho các chi tiết kim loại, không áp dụng cho các vật liệu khác.', a: false },
+          { t: 'd) Một quy trình công nghệ gia công hiệu quả giúp giảm chi phí sản xuất và tăng năng suất.', a: true }
+        ]
+      },
+      {
+        title: 'Câu 7. Dự án chế tạo giá móc treo chìa khóa bằng gia công cắt gọt',
+        items: [
+          { t: 'a) Bước 1: Thiết kế hình dạng giá móc treo chìa khóa trên giấy.', a: true },
+          { t: 'b) Bước 2: Tiến hành khoan và taro các lỗ vít.', a: true },
+          { t: 'c) Chế tạo móc treo chìa khóa chỉ cần một phương pháp gia công là khoan.', a: false },
+          { t: 'd) Kích thước sản phẩm có thể chênh lệch ± 10 mm so với bản thiết kế.', a: false }
+        ]
+      }
+    ],
+    essays: [
+      {
+        title: 'Câu 1. Phương pháp nhận biết vật liệu kim loại và hợp kim',
+        points: [
+          'a) Các phương pháp đơn giản: Quan sát màu sắc và mặt gãy của mẫu; xác định tính cứng, tính dẻo; xác định khả năng biến dạng; xác định tính giòn của vật liệu; xác định khối lượng riêng.',
+          'b) Ví dụ nhận biết Niken và hợp kim Niken: Niken có màu bạc trắng, hơi ánh vàng, mặt gãy mịn; Hợp kim Niken màu xám bạc, xỉn, mặt gãy hạt nhỏ, cứng.'
+        ]
+      },
+      {
+        title: 'Câu 2. Kể tên các loại vật liệu mới và ứng dụng',
+        points: [
+          'Vật liệu composite: dùng chế tạo vỏ máy bay, ô tô, tàu thủy, cánh tay robot, bình chịu áp lực.',
+          'Vật liệu nano: ứng dụng trong y sinh, điện tử, lớp phủ chống xước, diệt khuẩn.',
+          'Vật liệu hợp kim nhớ hình: ứng dụng trong bàn tay robot sinh học, khung đỡ mạch máu (stent), thiết bị vũ trụ.'
+        ]
+      },
+      {
+        title: 'Câu 3. Khái niệm các phương pháp gia công cơ khí (Đúc, hàn, khoan, tiện, phay)',
+        points: [
+          'Đúc: rót vật liệu lỏng vào khuôn, sau khi nguội và định hình nhận được vật đúc có hình dạng và kích thước của lòng khuôn.',
+          'Hàn: nối các chi tiết lại với nhau bằng cách nung nóng vật liệu chỗ nối đến trạng thái chảy, sau khi kết tinh tạo thành mối hàn.',
+          'Khoan: gia công lỗ từ phôi trên máy khoan, máy tiện, máy phay...',
+          'Tiện: gia công cắt gọt phối hợp chuyển động quay của phôi và chuyển động tịnh tiến của dao.',
+          'Phay: gia công cắt gọt phối hợp chuyển động quay tròn của dao và chuyển động tịnh tiến của phôi theo 3 phương (dọc, ngang, thẳng đứng).'
+        ]
+      },
+      {
+        title: 'Câu 4. Quy trình công nghệ gia công bánh răng trụ răng thẳng (m = 2, Z = 30, thép C45)',
+        points: [
+          '1. Chuẩn bị phôi → 2. Tiện mặt và tiện lỗ → 3. Tiện đường kính ngoài → 4. Phay răng → 5. Làm sạch – loại bỏ ba via → 6. Kiểm tra.'
+        ]
+      },
+      {
+        title: 'Câu 5. Lựa chọn phương pháp chế tạo phôi: (a) Vỏ hộp giảm tốc gang xám & (b) Bánh răng chịu tải lớn thép hợp kim',
+        points: [
+          '(a) Vỏ hộp giảm tốc gang xám: Chọn phương pháp ĐÚC vì gang xám chảy loãng tốt, điền đầy khuôn phức tạp nhiều hốc rỗng; không thể rèn/dập vì gang giòn, chịu lực đập sẽ nứt vỡ.',
+          '(b) Bánh răng chịu tải lớn thép hợp kim: Chọn GIA CÔNG ÁP LỰC (dập thể tích / rèn khuôn) vì thép hợp kim dẻo ở nhiệt độ cao, giúp làm nhỏ hạt kim loại, định hướng thớ kim loại liên tục theo biên dạng răng, tăng độ bền và độ dai va đập so với đúc.'
+        ]
+      },
+      {
+        title: 'Câu 6. Xử lí bề mặt vỏ tàu biển (sơn phủ) vs chi tiết xe máy (mạ crom) & thách thức môi trường',
+        points: [
+          'Vỏ tàu biển (Sơn phủ): Kích thước khổng lồ không thể đưa vào bể mạ; chi phí hợp lí, dễ bảo trì định kì, chống ăn mòn nước biển hiệu quả.',
+          'Chi tiết xe máy (Mạ crom): Kích thước nhỏ gọn, đòi hỏi độ bóng gương thẩm mĩ cao, độ cứng bề mặt lớn chống trầy và chịu nhiệt tốt ở ống xả.',
+          'Thách thức môi trường & an toàn: Nước thải bể mạ chứa ion kim loại nặng (crom, niken, kẽm...), axit/kiềm độc hại; hơi sơn/dung môi hữu cơ dễ cháy nổ và hại hô hấp công nhân → Cần hệ thống xử lí nước thải đạt chuẩn, buồng phun sơn kín có màng lọc và đồ bảo hộ chuyên dụng.'
+        ]
+      }
+    ],
+    flashcards: [
+      ['Hàm lượng Carbon trong Thép carbon', 'Nhỏ hơn 2,14% (Gang lớn hơn 2,14%).'],
+      ['5 bước quá trình sản xuất cơ khí', 'Chế tạo phôi → Gia công → Xử lí & bảo vệ bề mặt → Lắp ráp → Đóng gói.'],
+      ['Chuyển động khi Tiện', 'Phôi quay tròn tại chỗ; Dao tịnh tiến dọc và ngang.'],
+      ['Chuyển động khi Phay', 'Dao quay tròn; Phôi tịnh tiến dọc, ngang, thẳng đứng.'],
+      ['Cấu tạo Vật liệu Composite', 'Vật liệu nền (liên kết) + Vật liệu cốt (tăng độ bền).'],
+      ['6 bước gia công bánh răng C45', 'Chuẩn bị phôi → Tiện mặt/lỗ → Tiện ĐK ngoài → Phay răng → Bỏ ba via → Kiểm tra.']
+    ]
+  }
+};
+
+const st = {
+  tab: { phys: 'mcq', hist: 'mcq', tech: 'mcq' },
+  idx: { phys: 0, hist: 0, tech: 0 },
+  ans: { phys: {}, hist: {}, tech: {} },
+  tf: { phys: {}, hist: {}, tech: {} },
+  fIdx: { phys: 0, hist: 0, tech: 0 },
+  flipped: false,
+  qFilter: '',
+  // Subject-specific interactive lab states
+  physMode: 'wave',
+  physFreq: 1.2,
+  physAmp: 46,
+  histEra: 0,
+  histRegion: 'indochina',
+  techProc: 'lathe',
+  techRpm: 65
+};
+
+const ACCENTS = {
+  home: { main: '#f43f5e', glow: 'rgba(244,63,94,.22)', bg: '' },
+  phys: { main: '#f43f5e', glow: 'rgba(244,63,94,.26)', bg: 'show bg-phys' },
+  hist: { main: '#f59e0b', glow: 'rgba(245,158,11,.26)', bg: 'show bg-hist' },
+  tech: { main: '#06b6d4', glow: 'rgba(6,182,212,.26)', bg: 'show bg-tech' },
+  admin: { main: '#a855f7', glow: 'rgba(168,85,247,.24)', bg: '' }
+};
+
+function goSub(sub, immediate = false) {
+  const mount = () => {
+    stopActiveCanvas();
+    curSub = sub;
+    st.qFilter = '';
+    const cfg = ACCENTS[sub] || ACCENTS.home;
+    document.documentElement.style.setProperty('--accent', cfg.main);
+    document.documentElement.style.setProperty('--accent-glow', cfg.glow);
+    document.getElementById('theme-backdrop').className = 'theme-backdrop ' + cfg.bg;
+
+    ['home', 'phys', 'hist', 'tech', 'admin'].forEach(k => {
+      const b = document.getElementById('nav-' + k);
+      if (b) b.classList.toggle('active', k === sub);
+    });
+
+    const main = document.getElementById('app-main');
+    if (sub === 'home') renderHome(main);
+    else if (sub === 'admin') renderAdmin(main);
+    else renderSub(main, sub);
+    scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  if (immediate) {
+    mount();
+    return;
+  }
+  triggerVeil();
+  const main = document.getElementById('app-main');
+  if (main.firstElementChild) {
+    main.firstElementChild.classList.add('anim-out');
+    setTimeout(mount, 180);
+  } else {
+    mount();
+  }
+}
+
+// ==================== HOME PORTAL HUB ====================
+function renderHome(el) {
+  const logs = JSON.parse(localStorage.getItem('11a5_student_logs') || '[]');
+  const p = Object.keys(st.ans.phys).length;
+  const h = Object.keys(st.ans.hist).length;
+  const t = Object.keys(st.ans.tech).length;
+  const tel = getTelemetry();
+
+  el.innerHTML = `
+    <div class="anim-in">
+      <div class="panel stagger-1" style="position:relative;overflow:hidden">
+        <canvas id="home-canvas" style="position:absolute;inset:0;width:100%;height:100%;opacity:.42;pointer-events:none"></canvas>
+        <div style="position:relative;z-index:2;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:18px">
+          <div style="max-width:640px">
+            <div style="font-size:11px;font-weight:800;letter-spacing:.12em;color:#fbbf24">HỆ THỐNG ÔN TẬP HKI · LỚP 11A5</div>
+            <h1 style="font-size:clamp(24px,4vw,34px);font-weight:900;margin:6px 0 8px;line-height:1.2">
+              Chào <span class="sunset-link">${user.name}</span> · Kho ôn tập lớp 11A5
+            </h1>
+            <p style="font-size:13px;color:var(--muted)">
+              Mỗi môn học được thiết kế thành một không gian mô phỏng riêng biệt với đầy đủ <strong>186 câu trắc nghiệm</strong>, <strong>154 mệnh đề Đúng/Sai</strong>, <strong>11 chuyên đề tự luận</strong> và Flashcards.
+            </p>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;min-width:260px">
+            <div style="background:rgba(10,10,16,.75);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center">
+              <strong style="font-size:22px;color:#fb7185;display:block">186</strong>
+              <span style="font-size:11px;color:var(--muted)">Trắc nghiệm</span>
+            </div>
+            <div style="background:rgba(10,10,16,.75);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center">
+              <strong style="font-size:22px;color:#fbbf24;display:block">154</strong>
+              <span style="font-size:11px;color:var(--muted)">Ý Đúng/Sai</span>
+            </div>
+            <div style="background:rgba(10,10,16,.75);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center">
+              <strong style="font-size:22px;color:#22d3ee;display:block">11</strong>
+              <span style="font-size:11px;color:var(--muted)">Chuyên đề TL</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <!-- VẬT LÍ 11 -->
+        <div class="sub-card stagger-2" style="border-color:rgba(244,63,94,.28)">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+              <div class="icon-box" style="background:rgba(244,63,94,.14);color:#fb7185">
+                <svg class="ico ico-lg" viewBox="0 0 24 24"><path d="M2 12c2.5-6 5.5-6 8 0s5.5 6 8 0 4-3 4 0"/></svg>
+              </div>
+              <span style="font-size:11px;font-weight:800;color:#fda4af;background:rgba(244,63,94,.16);padding:4px 10px;border-radius:99px">76 MCQ · 17 Đ/S</span>
+            </div>
+            <div style="font-size:10px;font-weight:800;letter-spacing:.1em;color:#fb7185">OSCILLOSCOPE & WAVE LAB</div>
+            <h2 style="font-size:20px;font-weight:800;margin-top:2px">Vật lí 11</h2>
+            <p style="font-size:12px;color:var(--muted);margin-top:6px">Mô phỏng vòng tròn lượng giác – sóng điều hòa, sóng dừng trực tiếp kèm trọn bộ đề cương HKI.</p>
+            <div style="margin-top:14px;font-size:11px;color:var(--muted);display:flex;justify-content:space-between">
+              <span>Tiến độ</span><strong style="color:#fda4af">${p}/76 câu</strong>
+            </div>
+            <div class="prog-bar"><i style="width:${Math.round(p/76*100)}%"></i></div>
+          </div>
+          <button class="btn-solid" style="background:#e11d48" onclick="goSub('phys')">
+            <span>VÀO PHÒNG THÍ NGHIỆM VẬT LÍ</span>
+            <svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+          </button>
+        </div>
+
+        <!-- LỊCH SỬ 11 -->
+        <div class="sub-card stagger-3" style="border-color:rgba(245,158,11,.28)">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+              <div class="icon-box" style="background:rgba(245,158,11,.14);color:#fbbf24">
+                <svg class="ico ico-lg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+              </div>
+              <span style="font-size:11px;font-weight:800;color:#fcd34d;background:rgba(245,158,11,.16);padding:4px 10px;border-radius:99px">40 MCQ · 6 Đ/S</span>
+            </div>
+            <div style="font-size:10px;font-weight:800;letter-spacing:.1em;color:#fbbf24">ARCHIVAL CHRONICLE & ATLAS</div>
+            <h2 style="font-size:20px;font-weight:800;margin-top:2px">Lịch sử 11</h2>
+            <p style="font-size:12px;color:var(--muted);margin-top:6px">Dòng thời gian tương tác 1917–nay & bản đồ thuộc địa Đông Nam Á kèm tư liệu Đúng/Sai.</p>
+            <div style="margin-top:14px;font-size:11px;color:var(--muted);display:flex;justify-content:space-between">
+              <span>Tiến độ</span><strong style="color:#fcd34d">${h}/40 câu</strong>
+            </div>
+            <div class="prog-bar"><i style="width:${Math.round(h/40*100)}%"></i></div>
+          </div>
+          <button class="btn-solid" style="background:#d97706" onclick="goSub('hist')">
+            <span>VÀO BIÊN NIÊN SỬ 11</span>
+            <svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+          </button>
+        </div>
+
+        <!-- CÔNG NGHỆ 11 -->
+        <div class="sub-card stagger-4" style="border-color:rgba(6,182,212,.28)">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+              <div class="icon-box" style="background:rgba(6,182,212,.14);color:#22d3ee">
+                <svg class="ico ico-lg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              </div>
+              <span style="font-size:11px;font-weight:800;color:#67e8f9;background:rgba(6,182,212,.16);padding:4px 10px;border-radius:99px">70 MCQ · 7 Đ/S</span>
+            </div>
+            <div style="font-size:10px;font-weight:800;letter-spacing:.1em;color:#22d3ee">CAD BLUEPRINT & CNC LAB</div>
+            <h2 style="font-size:20px;font-weight:800;margin-top:2px">Công nghệ 11</h2>
+            <p style="font-size:12px;color:var(--muted);margin-top:6px">Mô phỏng gia công Tiện – Phay – Khoan – Đúc trên bản vẽ CAD kèm trọn bộ câu hỏi cơ khí.</p>
+            <div style="margin-top:14px;font-size:11px;color:var(--muted);display:flex;justify-content:space-between">
+              <span>Tiến độ</span><strong style="color:#67e8f9">${t}/70 câu</strong>
+            </div>
+            <div class="prog-bar"><i style="width:${Math.round(t/70*100)}%"></i></div>
+          </div>
+          <button class="btn-solid" style="background:#0891b2" onclick="goSub('tech')">
+            <span>VÀO XƯỞNG CƠ KHÍ CAD</span>
+            <svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="panel stagger-4" style="margin-top:16px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px">
+        <div style="font-size:12px;color:var(--muted)">
+          <strong style="color:#fff">Trạng thái phiên (${user.tag}):</strong>
+          ${user.role === 'student'
+            ? `Đã lưu thiết bị <strong>${tel.device} (${tel.os} · ${tel.browser})</strong> vào nhật ký lớp 11A5.`
+            : `Hệ thống đang lưu <strong>${logs.length}</strong> lượt đăng nhập thiết bị của học sinh.`}
+        </div>
+        ${(user.role === 'teacher' || user.role === 'dev')
+          ? `<button class="btn-key" onclick="goSub('admin')">Mở Nhật ký Thiết bị Học sinh (${logs.length})</button>`
+          : ''}
+      </div>
+    </div>
+  `;
+  startHomeCanvas();
+}
+
+function startHomeCanvas() {
+  const c = document.getElementById('home-canvas');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  let t = 0;
+  function draw() {
+    if (!document.getElementById('home-canvas')) return;
+    const w = c.width = c.offsetWidth;
+    const h = c.height = c.offsetHeight;
+    ctx.clearRect(0, 0, w, h);
+    t += 0.015;
+    const colors = ['#f43f5e', '#f59e0b', '#06b6d4'];
+    for (let i = 0; i < 3; i++) {
+      ctx.beginPath();
+      ctx.strokeStyle = colors[i];
+      ctx.lineWidth = 1.4;
+      for (let x = 0; x <= w; x += 8) {
+        const y = h * 0.5 + Math.sin(x * 0.012 + t + i * 2.1) * (18 + i * 6);
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+    activeRaf = requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+// ==================== DISTINCT SUBJECT WORKSPACES ====================
+function renderSub(el, sub) {
+  const d = SUBJECT_DATA[sub];
+  const tab = st.tab[sub];
+  el.innerHTML = `
+    <div class="anim-in">
+      <!-- Subject Thematic Banner + Live Interactive Topic Studio -->
+      <div class="panel theme-${sub} stagger-1">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px">
+          <div>
+            <div style="font-size:11px;font-weight:800;letter-spacing:.12em;color:var(--accent)">${d.badge}</div>
+            <h1 style="font-size:26px;font-weight:900;margin:4px 0">${d.name} — Không Gian Ôn Tập Chuyên Biệt</h1>
+            <p style="font-size:13px;color:var(--muted)">${d.desc}</p>
+          </div>
+          <div class="ws-tabs" style="margin-top:0">
+            <button class="ws-tab ${tab==='mcq'?'active':''}" onclick="setTab('${sub}','mcq')">
+              <svg class="ico" viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              <span>Trắc nghiệm (${d.mcqs.length})</span>
+            </button>
+            <button class="ws-tab ${tab==='tf'?'active':''}" onclick="setTab('${sub}','tf')">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              <span>Đúng / Sai (${d.tf.length})</span>
+            </button>
+            <button class="ws-tab ${tab==='essay'?'active':''}" onclick="setTab('${sub}','essay')">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              <span>Tự luận (${d.essays.length})</span>
+            </button>
+            <button class="ws-tab ${tab==='flash'?'active':''}" onclick="setTab('${sub}','flash')">
+              <svg class="ico" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 15h10"/></svg>
+              <span>Flashcards (${d.flashcards.length})</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Subject-Specific Interactive Visual Animation Module -->
+        <div id="topic-studio" style="margin-top:16px"></div>
+      </div>
+
+      <div id="sub-body" class="stagger-2"></div>
+    </div>
+  `;
+
+  mountTopicStudio(sub);
+
+  const body = document.getElementById('sub-body');
+  if (tab === 'mcq') renderMcq(body, sub);
+  else if (tab === 'tf') renderTf(body, sub);
+  else if (tab === 'essay') renderEssay(body, sub);
+  else renderFlash(body, sub);
+}
+
+// --- TOPIC STUDIO 1: PHYSICS OSCILLOSCOPE & STANDING WAVE LAB ---
+// --- TOPIC STUDIO 2: HISTORY CHRONOLOGICAL TIMELINE & SEA COLONIAL ATLAS ---
+// --- TOPIC STUDIO 3: TECHNOLOGY CAD/CNC MACHINING & GEAR LAB ---
+const HIST_ERAS = [
+  { year: '25/10/1917', title: 'Cách mạng tháng Mười Nga', detail: 'Đại hội Xô viết toàn Nga lần II thành lập Chính quyền Xô viết do Lê-nin đứng đầu, ban hành Sắc lệnh Hòa bình & Sắc lệnh Ruộng đất.' },
+  { year: '30/12/1922', title: 'Thành lập Liên Xô', detail: 'Liên bang CHXHCN Xô viết thành lập với 4 nước cộng hòa đầu tiên (Nga, U-crai-na, Bê-lô-rút-xi-a, Ngoại Cáp-ca-dơ); Hiến pháp 1924 hoàn thiện.' },
+  { year: '1945 – 1949', title: 'CNXH mở rộng ra Đông Âu & Á', detail: 'Cách mạng dân chủ nhân dân Đông Âu thắng lợi (1944–1949); năm 1949 CHND Trung Hoa ra đời, CNXH trở thành hệ thống thế giới.' },
+  { year: '1978 & 1986', title: 'Cải cách & Đổi mới', detail: 'Trung Quốc cải cách mở cửa (1978) xây dựng CNXH đặc sắc Trung Quốc; Việt Nam tiến hành Đổi mới (1986) kinh tế thị trường định hướng XHCN.' },
+  { year: '1991 – Nay', title: 'CNXH trong thời đại mới', detail: 'Sau khủng hoảng Đông Âu – Liên Xô, các nước Trung Quốc, Việt Nam, Lào, Cu-ba kiên định con đường XHCN và hội nhập quốc tế (WTO, ASEAN).' }
+];
+
+const SEA_REGIONS = {
+  indochina: { name: 'Đông Dương (Việt Nam, Lào, Cam-pu-chia)', ruler: 'Thực dân Pháp', period: '1858 – 1893', note: 'Pháp nổ súng xâm lược Việt Nam (1858), sau đó hoàn thành xâm lược Lào và Cam-pu-chia, lập Liên bang Đông Dương.' },
+  indonesia: { name: 'In-đô-nê-xi-a (Quần đảo Mã Lai)', ruler: 'Thực dân Hà Lan', period: 'Thế kỉ XVII – đầu XX', note: 'Thông qua Công ty Đông Ấn Hà Lan, thực dân Hà Lan từng bước áp đặt ách thống trị toàn bộ quần đảo In-đô-nê-xi-a.' },
+  philippines: { name: 'Phi-líp-pin', ruler: 'Tây Ban Nha → Đế quốc Mỹ', period: '1565 – 1898', note: 'Bị Tây Ban Nha cai trị hơn 3 thế kỉ; sau chiến tranh Mỹ – Tây Ban Nha (1898), Phi-líp-pin chuyển sang thuộc địa của Mỹ.' },
+  british: { name: 'Mã Lai, Miến Điện, Xin-ga-po, Bru-nây', ruler: 'Thực dân Anh', period: '1819 – 1885', note: 'Đế quốc Anh chiếm Xin-ga-po (1819), Mã Lai, Bru-nây và hoàn tất xâm lược Miến Điện sau 3 cuộc chiến tranh (1885).' },
+  siam: { name: 'Xiêm (Thái Lan)', ruler: 'Giữ được độc lập tương đối', period: 'Cuối thế kỉ XIX', note: 'Nhờ cuộc cải cách toàn diện của vua Ra-ma V (Chu-la-long-con) và chính sách ngoại giao mềm dẻo làm vùng đệm giữa Anh – Pháp.' }
+};
+
+function mountTopicStudio(sub) {
+  const host = document.getElementById('topic-studio');
+  if (!host) return;
+
+  if (sub === 'phys') {
+    host.innerHTML = `
+      <div class="sim-box">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
+          <span style="font-size:11px;font-weight:800;color:#fda4af;letter-spacing:.08em">MÔ PHỎNG DAO ĐỘNG & SÓNG TRỰC QUAN (LIVE OSCILLOSCOPE)</span>
+          <span id="phys-readout" style="font-family:monospace;font-size:11px;color:#38bdf8">f = 1.2 Hz · T = 0.83 s · ω = 7.54 rad/s</span>
+        </div>
+        <canvas id="phys-canvas" class="sim-canvas"></canvas>
+        <div class="sim-controls">
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="sim-pill ${st.physMode==='wave'?'active':''}" onclick="setPhysMode('wave')">Vòng tròn → Sóng ngang</button>
+            <button class="sim-pill ${st.physMode==='stand2'?'active':''}" onclick="setPhysMode('stand2')">Sóng dừng 2 đầu cố định (k=3)</button>
+            <button class="sim-pill ${st.physMode==='stand1'?'active':''}" onclick="setPhysMode('stand1')">Sóng dừng 1 cố định 1 tự do</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;color:#cbd5e1">
+            <label>Tần số f: <input class="sim-slider" type="range" min="0.5" max="3" step="0.1" value="${st.physFreq}" oninput="st.physFreq=+this.value"></label>
+            <label>Biên độ A: <input class="sim-slider" type="range" min="22" max="62" step="2" value="${st.physAmp}" oninput="st.physAmp=+this.value"></label>
+          </div>
+        </div>
+      </div>
+    `;
+    startPhysCanvas();
+  } else if (sub === 'hist') {
+    const era = HIST_ERAS[st.histEra];
+    const reg = SEA_REGIONS[st.histRegion];
+    host.innerHTML = `
+      <div class="sim-box" style="border-color:rgba(245,158,11,.28)">
+        <div style="font-size:11px;font-weight:800;color:#fcd34d;letter-spacing:.08em">TRỤC BIÊN NIÊN SỬ & BẢN ĐỒ THUỘC ĐỊA ĐÔNG NAM Á</div>
+        <div class="hist-timeline">
+          ${HIST_ERAS.map((e, i) => `
+            <button class="tl-node ${st.histEra===i?'active':''}" onclick="st.histEra=${i};mountTopicStudio('hist')">
+              <b>${e.year}</b>
+              <span>${e.title}</span>
+            </button>
+          `).join('')}
+        </div>
+        <div style="margin-top:10px;padding:10px 13px;border-radius:11px;background:rgba(245,158,11,.1);border-left:3px solid #fbbf24;font-size:12px;color:#fef3c7">
+          <strong>${era.year} — ${era.title}:</strong> ${era.detail}
+        </div>
+
+        <div class="map-grid">
+          <svg class="sea-svg" viewBox="0 0 420 220">
+            <text x="14" y="22" fill="#fbbf24" font-size="10" font-weight="700" letter-spacing="1">BẢN ĐỒ TƯƠNG TÁC ĐÔNG NAM Á CUỐI THẾ KỈ XIX</text>
+            <!-- Stylized Map Nodes with Pulsing Rings -->
+            <g class="sea-region" onclick="st.histRegion='siam';mountTopicStudio('hist')">
+              <circle cx="120" cy="82" r="24" fill="${st.histRegion==='siam'?'rgba(52,211,153,.35)':'rgba(52,211,153,.14)'}" stroke="#34d399" stroke-width="1.8"/>
+              <text x="120" y="85" text-anchor="middle" fill="#ecfdf5" font-size="10" font-weight="700">XIÊM</text>
+            </g>
+            <g class="sea-region" onclick="st.histRegion='indochina';mountTopicStudio('hist')">
+              <circle cx="178" cy="76" r="27" fill="${st.histRegion==='indochina'?'rgba(245,158,11,.38)':'rgba(245,158,11,.15)'}" stroke="#fbbf24" stroke-width="1.8"/>
+              <text x="178" y="79" text-anchor="middle" fill="#fef3c7" font-size="9.5" font-weight="700">ĐÔNG DƯƠNG</text>
+            </g>
+            <g class="sea-region" onclick="st.histRegion='philippines';mountTopicStudio('hist')">
+              <circle cx="292" cy="85" r="24" fill="${st.histRegion==='philippines'?'rgba(244,63,94,.38)':'rgba(244,63,94,.15)'}" stroke="#fb7185" stroke-width="1.8"/>
+              <text x="292" y="88" text-anchor="middle" fill="#ffe4e6" font-size="9.5" font-weight="700">PHI-LÍP-PIN</text>
+            </g>
+            <g class="sea-region" onclick="st.histRegion='british';mountTopicStudio('hist')">
+              <circle cx="115" cy="145" r="26" fill="${st.histRegion==='british'?'rgba(56,189,248,.38)':'rgba(56,189,248,.15)'}" stroke="#38bdf8" stroke-width="1.8"/>
+              <text x="115" y="143" text-anchor="middle" fill="#e0f2fe" font-size="9" font-weight="700">MÃ LAI /</text>
+              <text x="115" y="154" text-anchor="middle" fill="#e0f2fe" font-size="9" font-weight="700">MIẾN ĐIỆN</text>
+            </g>
+            <g class="sea-region" onclick="st.histRegion='indonesia';mountTopicStudio('hist')">
+              <circle cx="225" cy="175" r="30" fill="${st.histRegion==='indonesia'?'rgba(168,85,247,.38)':'rgba(168,85,247,.15)'}" stroke="#c084fc" stroke-width="1.8"/>
+              <text x="225" y="178" text-anchor="middle" fill="#f3e8ff" font-size="9.5" font-weight="700">IN-ĐÔ-NÊ-XI-A</text>
+            </g>
+            <line x1="120" y1="82" x2="178" y2="76" stroke="rgba(255,255,255,.18)" stroke-dasharray="3 3"/>
+            <line x1="178" y1="76" x2="292" y2="85" stroke="rgba(255,255,255,.18)" stroke-dasharray="3 3"/>
+            <line x1="120" y1="82" x2="115" y2="145" stroke="rgba(255,255,255,.18)" stroke-dasharray="3 3"/>
+            <line x1="115" y1="145" x2="225" y2="175" stroke="rgba(255,255,255,.18)" stroke-dasharray="3 3"/>
+          </svg>
+          <div style="padding:14px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(245,158,11,.25);font-size:12px">
+            <div style="font-size:10px;font-weight:800;color:#fbbf24;letter-spacing:.08em">HỒ SƠ KHU VỰC (BẤM VÀO BẢN ĐỒ)</div>
+            <h4 style="font-size:15px;font-weight:800;margin:4px 0;color:#fff">${reg.name}</h4>
+            <div style="color:#fcd34d;font-weight:700;margin-bottom:6px">Tình trạng: ${reg.ruler} (${reg.period})</div>
+            <p style="color:#d1d5db;line-height:1.5">${reg.note}</p>
+          </div>
+        </div>
+      </div>
+    `;
+  } else if (sub === 'tech') {
+    const specs = {
+      lathe: 'Tiện: Phôi quay tròn tại chỗ tạo chuyển động cắt; Dao tiện chuyển động tịnh tiến dọc và ngang.',
+      mill: 'Phay: Dao phay quay tròn tại chỗ; Phôi chuyển động tịnh tiến theo 3 phương (dọc, ngang, thẳng đứng).',
+      drill: 'Khoan: Mũi khoan thực hiện đồng thời chuyển động quay tròn và chuyển động tịnh tiến dọc trục.',
+      cast: 'Đúc: Rót kim loại lỏng vào lòng khuôn; vật đúc có hình dạng và kích thước của lòng khuôn.'
+    };
+    host.innerHTML = `
+      <div class="sim-box" style="border-color:rgba(6,182,212,.3)">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
+          <span style="font-size:11px;font-weight:800;color:#67e8f9;letter-spacing:.08em">XƯỞNG MÔ PHỎNG GIA CÔNG CƠ KHÍ CNC & BÁNH RĂNG</span>
+          <span style="font-family:monospace;font-size:11px;color:#fbbf24">TỐC ĐỘ TRỤC CHÍNH: ${st.techRpm * 12} VÒNG/PHÚT</span>
+        </div>
+        <canvas id="tech-canvas" class="sim-canvas"></canvas>
+        <div class="sim-controls">
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="sim-pill ${st.techProc==='lathe'?'active':''}" onclick="setTechProc('lathe')">1. Tiện (Lathe)</button>
+            <button class="sim-pill ${st.techProc==='mill'?'active':''}" onclick="setTechProc('mill')">2. Phay (Milling)</button>
+            <button class="sim-pill ${st.techProc==='drill'?'active':''}" onclick="setTechProc('drill')">3. Khoan (Drilling)</button>
+            <button class="sim-pill ${st.techProc==='cast'?'active':''}" onclick="setTechProc('cast')">4. Đúc (Casting)</button>
+          </div>
+          <label style="color:#cbd5e1">Tốc độ cắt: <input class="sim-slider" type="range" min="20" max="120" value="${st.techRpm}" oninput="st.techRpm=+this.value"></label>
+        </div>
+        <div style="margin-top:10px;padding:9px 13px;border-radius:10px;background:rgba(6,182,212,.1);border-left:3px solid #22d3ee;font-size:12px;color:#cffafe">
+          ${specs[st.techProc]}
+        </div>
+      </div>
+    `;
+    startTechCanvas();
+  }
+}
+
+function setPhysMode(m) {
+  st.physMode = m;
+  mountTopicStudio('phys');
+}
+function setTechProc(p) {
+  st.techProc = p;
+  mountTopicStudio('tech');
+}
+
+function startPhysCanvas() {
+  const c = document.getElementById('phys-canvas');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  let phase = 0;
+  function draw() {
+    if (!document.getElementById('phys-canvas')) return;
+    const w = c.width = c.offsetWidth;
+    const h = c.height = c.offsetHeight;
+    ctx.clearRect(0, 0, w, h);
+    const A = Math.min(st.physAmp, h * 0.36);
+    const omega = 2 * Math.PI * st.physFreq;
+    phase += 0.03 * st.physFreq;
+
+    const rd = document.getElementById('phys-readout');
+    if (rd) rd.textContent = `f = ${st.physFreq.toFixed(1)} Hz · T = ${(1/st.physFreq).toFixed(2)} s · ω = ${omega.toFixed(2)} rad/s · A = ${A} mm`;
+
+    // Center axis
+    ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(0, h/2); ctx.lineTo(w, h/2); ctx.stroke();
+
+    if (st.physMode === 'wave') {
+      const cx = Math.min(95, w * 0.18), cy = h / 2;
+      // Reference Circle
+      ctx.strokeStyle = 'rgba(56,189,248,0.45)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(cx, cy, A, 0, Math.PI * 2); ctx.stroke();
+
+      const px = cx + Math.cos(phase) * A;
+      const py = cy - Math.sin(phase) * A;
+      // Radius vector
+      ctx.strokeStyle = '#38bdf8';
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(px, py); ctx.stroke();
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath(); ctx.arc(px, py, 4.5, 0, Math.PI * 2); ctx.fill();
+
+      // Travelling sine wave from circle projection
+      const startX = cx + A + 26;
+      ctx.strokeStyle = 'rgba(244,63,94,0.55)';
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(startX, py); ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.strokeStyle = '#f43f5e';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      for (let x = startX; x < w - 12; x += 3) {
+        const y = cy - Math.sin(phase - (x - startX) * 0.035) * A;
+        if (x === startX) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.fillStyle = '#fda4af';
+      ctx.beginPath(); ctx.arc(startX, py, 5, 0, Math.PI * 2); ctx.fill();
+    } else {
+      const startX = 32, endX = w - 32, L = endX - startX;
+      const k = st.physMode === 'stand2' ? 3 : 2.5;
+      const env = Math.cos(phase * 1.4);
+      // Upper & lower standing wave envelope
+      for (const sgn of [1, -1]) {
+        ctx.strokeStyle = sgn === 1 ? '#f43f5e' : '#38bdf8';
+        ctx.lineWidth = 2.3;
+        ctx.beginPath();
+        for (let x = 0; x <= L; x += 3) {
+          const y = h/2 + sgn * A * Math.sin((k * Math.PI * x) / L) * env;
+          if (x === 0) ctx.moveTo(startX + x, y);
+          else ctx.lineTo(startX + x, y);
+        }
+        ctx.stroke();
+      }
+      // Nodes
+      ctx.fillStyle = '#fbbf24';
+      const nodes = st.physMode === 'stand2' ? [0, 1/3, 2/3, 1] : [0, 0.4, 0.8];
+      nodes.forEach(r => {
+        ctx.beginPath(); ctx.arc(startX + L * r, h/2, 4.5, 0, Math.PI * 2); ctx.fill();
+      });
+    }
+    activeRaf = requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+function startTechCanvas() {
+  const c = document.getElementById('tech-canvas');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  let ang = 0;
+  const sparks = [];
+  function drawGear(cx, cy, r, teeth, rot, color) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(rot);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    for (let i = 0; i < teeth * 2; i++) {
+      const a = (i * Math.PI) / teeth;
+      const rad = i % 2 === 0 ? r + 6 : r - 3;
+      const x = Math.cos(a) * rad, y = Math.sin(a) * rad;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.36, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
+
+  function draw() {
+    if (!document.getElementById('tech-canvas')) return;
+    const w = c.width = c.offsetWidth;
+    const h = c.height = c.offsetHeight;
+    ctx.clearRect(0, 0, w, h);
+    const spd = st.techRpm * 0.0007;
+    ang += spd;
+
+    // Meshed gears on left
+    const gx = Math.min(115, w * 0.22), gy = h * 0.5;
+    drawGear(gx - 28, gy - 14, 28, 12, ang, '#22d3ee');
+    drawGear(gx + 24, gy + 16, 20, 9, -ang * (12/9) + 0.2, '#38bdf8');
+
+    // Machining Process on right
+    const mx = w * 0.62, my = h * 0.5;
+    if (st.techProc === 'lathe') {
+      // Rotating stepped shaft + sliding cutter
+      const cutX = mx - 40 + Math.sin(ang * 2) * 38;
+      ctx.fillStyle = 'rgba(34,211,238,0.22)';
+      ctx.strokeStyle = '#22d3ee';
+      ctx.lineWidth = 1.8;
+      ctx.fillRect(mx - 85, my - 26, 75, 52);
+      ctx.strokeRect(mx - 85, my - 26, 75, 52);
+      ctx.fillRect(mx - 10, my - 16, 85, 32);
+      ctx.strokeRect(mx - 10, my - 16, 85, 32);
+      // Spin lines
+      const stripe = ((ang * 40) % 24) - 12;
+      ctx.beginPath(); ctx.moveTo(mx - 85, my + stripe); ctx.lineTo(mx + 75, my + stripe); ctx.stroke();
+      // Tool bit
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath(); ctx.moveTo(cutX, my + 16); ctx.lineTo(cutX - 10, my + 48); ctx.lineTo(cutX + 12, my + 48); ctx.closePath(); ctx.fill();
+      if (Math.random() < 0.55) sparks.push({ x: cutX, y: my + 16, vx: (Math.random()-0.5)*3, vy: Math.random()*2.5+0.5, life: 22 });
+    } else if (st.techProc === 'mill') {
+      const workX = mx - 55 + Math.sin(ang * 1.8) * 35;
+      ctx.fillStyle = 'rgba(34,211,238,0.2)';
+      ctx.strokeStyle = '#22d3ee';
+      ctx.fillRect(workX, my + 8, 110, 32);
+      ctx.strokeRect(workX, my + 8, 110, 32);
+      drawGear(mx, my - 14, 18, 10, ang * 2.5, '#f59e0b');
+      if (Math.random() < 0.55) sparks.push({ x: mx, y: my + 6, vx: (Math.random()-0.5)*4, vy: -Math.random()*2, life: 20 });
+    } else if (st.techProc === 'drill') {
+      const drillY = my - 46 + (Math.sin(ang * 2) + 1) * 18;
+      ctx.fillStyle = 'rgba(34,211,238,0.2)';
+      ctx.strokeStyle = '#22d3ee';
+      ctx.fillRect(mx - 55, my + 12, 110, 34);
+      ctx.strokeRect(mx - 55, my + 12, 110, 34);
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(mx, drillY - 26); ctx.lineTo(mx, drillY + 26); ctx.stroke();
+      if (Math.random() < 0.45) sparks.push({ x: mx, y: my + 12, vx: (Math.random()-0.5)*3, vy: -Math.random()*2.2, life: 18 });
+    } else {
+      // Casting mold & molten fill
+      const fillH = ((Math.sin(ang * 1.5) + 1) * 0.5) * 36 + 6;
+      ctx.strokeStyle = '#67e8f9';
+      ctx.strokeRect(mx - 50, my - 22, 100, 56);
+      ctx.fillStyle = 'rgba(245,158,11,0.65)';
+      ctx.fillRect(mx - 46, my + 30 - fillH, 92, fillH);
+    }
+
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const s = sparks[i];
+      s.x += s.vx; s.y += s.vy; s.life--;
+      ctx.fillStyle = `rgba(251,191,36,${s.life / 22})`;
+      ctx.fillRect(s.x, s.y, 2.5, 2.5);
+      if (s.life <= 0) sparks.splice(i, 1);
+    }
+    activeRaf = requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+function setTab(sub, t) {
+  st.tab[sub] = t;
+  st.flipped = false;
+  const body = document.getElementById('sub-body');
+  if (body) {
+    body.classList.remove('stagger-2', 'anim-in');
+    void body.offsetWidth;
+    body.classList.add('anim-in');
+  }
+  document.querySelectorAll('.ws-tab').forEach(b => b.classList.remove('active'));
+  renderSub(document.getElementById('app-main'), sub);
+}
+
+function renderMcq(el, sub) {
+  const list = SUBJECT_DATA[sub].mcqs;
+  const idx = st.idx[sub];
+  const q = list[idx];
+  const picked = st.ans[sub][idx];
+  const done = Object.keys(st.ans[sub]).length;
+  let right = 0;
+  Object.entries(st.ans[sub]).forEach(([k, v]) => { if (list[k].a === v) right++; });
+  const kw = st.qFilter.trim().toLowerCase();
+
+  el.innerHTML = `
+    <div class="mcq-layout">
+      <div class="panel theme-${sub}" style="display:flex;flex-direction:column;justify-content:space-between">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--line);font-size:12px">
+            <span style="font-weight:800;color:var(--accent)">Câu ${idx + 1} / ${list.length}</span>
+            <span style="color:var(--muted)">Đã làm: <strong style="color:#fff">${done}</strong> · Đúng: <strong style="color:#34d399">${right}</strong></span>
+          </div>
+          <h3 style="font-size:16px;font-weight:700;margin:16px 0 6px;line-height:1.58">${q.q}</h3>
+          <div>
+            ${q.o.map((opt, i) => {
+              let cls = '';
+              if (picked !== undefined) {
+                if (i === q.a) cls = 'correct';
+                else if (i === picked) cls = 'wrong';
+              }
+              return `<button class="opt-btn ${cls}" onclick="pickAns('${sub}',${idx},${i})"><span class="opt-key">${'ABCD'[i]}</span><span>${opt}</span></button>`;
+            }).join('')}
+          </div>
+          ${picked !== undefined ? `
+            <div class="explain-box anim-pop ${picked === q.a ? '' : 'bad'}">
+              <strong>${picked === q.a ? 'Chính xác!' : 'Đáp án đúng là ' + 'ABCD'[q.a] + '.'}</strong>
+              <p style="margin-top:4px">${q.e}</p>
+            </div>
+          ` : ''}
+        </div>
+        <div style="display:flex;justify-content:space-between;gap:8px;margin-top:20px;padding-top:14px;border-top:1px solid var(--line)">
+          <button class="ws-tab" onclick="moveIdx('${sub}',-1)" ${idx===0?'disabled':''}>← Trước</button>
+          <button class="ws-tab" onclick="resetSub('${sub}')">Làm lại</button>
+          <button class="ws-tab active" onclick="moveIdx('${sub}',1)" ${idx===list.length-1?'disabled':''}>Tiếp theo →</button>
+        </div>
+      </div>
+
+      <div class="panel theme-${sub}">
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted)">
+          <strong>Bảng chọn nhanh</strong><span>${Math.round(done/list.length*100)}%</span>
+        </div>
+        <input class="search-inp" type="search" placeholder="Tìm nhanh nội dung câu hỏi..." value="${st.qFilter.replace(/"/g,'&quot;')}" oninput="filterPalette('${sub}',this.value)">
+        <div class="palette">
+          ${list.map((it, i) => {
+            if (kw && !it.q.toLowerCase().includes(kw) && !it.o.some(x => x.toLowerCase().includes(kw))) return '';
+            const v = st.ans[sub][i];
+            const c = v === undefined ? '' : (v === it.a ? 'ok' : 'no');
+            return `<button class="pal-btn ${c} ${i===idx?'cur':''}" onclick="setIdx('${sub}',${i})">${i+1}</button>`;
+          }).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function filterPalette(sub, val) {
+  st.qFilter = val;
+  renderMcq(document.getElementById('sub-body'), sub);
+  const inp = document.querySelector('.search-inp');
+  if (inp) { inp.focus(); inp.setSelectionRange(val.length, val.length); }
+}
+
+function pickAns(sub, i, opt) {
+  st.ans[sub][i] = opt;
+  renderMcq(document.getElementById('sub-body'), sub);
+}
+function setIdx(sub, i) {
+  st.idx[sub] = i;
+  renderMcq(document.getElementById('sub-body'), sub);
+}
+function moveIdx(sub, d) {
+  const len = SUBJECT_DATA[sub].mcqs.length;
+  st.idx[sub] = Math.max(0, Math.min(len - 1, st.idx[sub] + d));
+  renderMcq(document.getElementById('sub-body'), sub);
+}
+function resetSub(sub) {
+  st.ans[sub] = {};
+  st.idx[sub] = 0;
+  toast('Đã đặt lại tiến độ môn ' + SUBJECT_DATA[sub].name);
+  renderMcq(document.getElementById('sub-body'), sub);
+}
+
+function renderTf(el, sub) {
+  const groups = SUBJECT_DATA[sub].tf;
+  el.innerHTML = groups.map((g, gi) => `
+    <div class="panel theme-${sub}">
+      <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:8px">
+        <strong style="font-size:15px">${g.title}</strong>
+        <span style="font-size:11px;font-weight:700;color:var(--accent)">${g.items.length} ý</span>
+      </div>
+      ${g.quote ? `<blockquote style="padding:10px 14px;margin-bottom:10px;border-left:3px solid #fbbf24;background:rgba(255,255,255,.04);border-radius:10px;font-size:12px;color:#d1d5db;font-style:italic">${g.quote}</blockquote>` : ''}
+      ${g.items.map((it, si) => {
+        const k = `${gi}-${si}`;
+        const v = st.tf[sub][k];
+        const cls = v === undefined ? '' : (v === it.a ? 'ok' : 'no');
+        return `
+          <div class="tf-row ${cls}">
+            <div>${it.t} ${v !== undefined ? `<strong style="margin-left:6px;color:${v===it.a?'#34d399':'#fb7185'}">→ ${it.a?'ĐÚNG':'SAI'}</strong>` : ''}</div>
+            <div class="tf-btns">
+              <button class="tf-btn ${v===true?'on-t':''}" onclick="pickTf('${sub}','${k}',true)">Đúng</button>
+              <button class="tf-btn ${v===false?'on-f':''}" onclick="pickTf('${sub}','${k}',false)">Sai</button>
+            </div>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `).join('');
+}
+
+function pickTf(sub, k, v) {
+  st.tf[sub][k] = v;
+  renderTf(document.getElementById('sub-body'), sub);
+}
+
+function renderEssay(el, sub) {
+  el.innerHTML = SUBJECT_DATA[sub].essays.map((es, i) => `
+    <div class="panel theme-${sub}">
+      <div style="font-size:11px;font-weight:800;color:var(--accent)">CHUYÊN ĐỀ ${i + 1}</div>
+      <h3 style="font-size:16px;font-weight:800;margin:4px 0 10px">${es.title}</h3>
+      <ul style="padding-left:18px;font-size:13px;color:#d1d5db;display:flex;flex-direction:column;gap:6px">
+        ${es.points.map(p => `<li>${p}</li>`).join('')}
+      </ul>
+    </div>
+  `).join('');
+}
+
+function renderFlash(el, sub) {
+  const cards = SUBJECT_DATA[sub].flashcards;
+  const idx = st.fIdx[sub] % cards.length;
+  const pair = cards[idx];
+  el.innerHTML = `
+    <div class="panel theme-${sub}" style="text-align:center">
+      <div style="font-size:12px;color:var(--muted);margin-bottom:8px">Thẻ ${idx + 1} / ${cards.length} · Bấm vào thẻ để lật</div>
+      <div class="flip-stage">
+        <div class="flip-inner ${st.flipped ? 'flipped' : ''}" onclick="toggleFlip()">
+          <div class="flip-side">
+            <span style="font-size:10px;font-weight:800;letter-spacing:.1em;color:var(--accent);margin-bottom:8px">MẶT TRƯỚC</span>
+            <strong style="font-size:20px">${pair[0]}</strong>
+          </div>
+          <div class="flip-side back">
+            <span style="font-size:10px;font-weight:800;letter-spacing:.1em;color:#34d399;margin-bottom:8px">ĐÁP ÁN CHUẨN</span>
+            <strong style="font-size:17px;color:#ecfdf5">${pair[1]}</strong>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:center;gap:10px;margin-top:16px">
+        <button class="ws-tab" onclick="stepFlash('${sub}',-1)">← Trước</button>
+        <button class="ws-tab active" onclick="toggleFlip()">Lật thẻ</button>
+        <button class="ws-tab" onclick="stepFlash('${sub}',1)">Tiếp →</button>
+      </div>
+    </div>
+  `;
+}
+
+function toggleFlip() {
+  st.flipped = !st.flipped;
+  const el = document.querySelector('.flip-inner');
+  if (el) el.classList.toggle('flipped', st.flipped);
+}
+function stepFlash(sub, d) {
+  const len = SUBJECT_DATA[sub].flashcards.length;
+  st.fIdx[sub] = (st.fIdx[sub] + d + len) % len;
+  st.flipped = false;
+  renderFlash(document.getElementById('sub-body'), sub);
+}
+
+// === ADMIN & STUDENT TELEMETRY LOGS ===
+function renderAdmin(el) {
+  if (!user || user.role === 'student') { goSub('home'); return; }
+  const logs = JSON.parse(localStorage.getItem('11a5_student_logs') || '[]');
+  const isDev = user.role === 'dev';
+
+  el.innerHTML = `
+    <div class="anim-in">
+      <div class="panel stagger-1" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px">
+        <div>
+          <div style="font-size:11px;font-weight:800;color:${isDev ? '#c084fc' : '#fbbf24'};letter-spacing:.1em">
+            ${isDev ? 'DEV SUPREME ROOT · QUYỀN TỐI CAO NHẤT' : 'GIÁO VIÊN QUẢN LÝ LỚP 11A5'}
+          </div>
+          <h1 style="font-size:24px;font-weight:900;margin:4px 0">Nhật ký Thiết bị & Thời gian Học sinh Đăng nhập</h1>
+          <p style="font-size:12px;color:var(--muted)">Tự động lưu thiết bị, hệ điều hành, trình duyệt, độ phân giải, múi giờ và thời gian đăng nhập của học sinh.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn-key" onclick="downloadLogs()">Xuất JSON (${logs.length})</button>
+          ${isDev ? `
+            <button class="btn-exit" onclick="handleClearLogs()">
+              ${confirmClearLogs ? 'Bấm lần nữa để XÁC NHẬN XÓA' : 'Xóa toàn bộ Log (Dev)'}
+            </button>
+          ` : ''}
+        </div>
+      </div>
+
+      <div class="panel stagger-2" style="overflow-x:auto">
+        ${logs.length === 0 ? `
+          <div style="padding:36px;text-align:center;color:var(--muted);font-size:13px">
+            Chưa có lượt đăng nhập học sinh nào được ghi nhận. Hãy đăng xuất và thử đăng nhập bằng tài khoản <strong>1. Học sinh</strong>.
+          </div>
+        ` : `
+          <table class="log-table">
+            <thead>
+              <tr>
+                <th>Mã</th><th>Học sinh</th><th>Thời gian đăng nhập</th><th>Thiết bị & HĐH</th><th>Trình duyệt</th><th>Màn hình / Múi giờ</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${logs.map(l => `
+                <tr>
+                  <td style="font-family:monospace;color:#fcd34d">${l.id}</td>
+                  <td><strong>${l.name}</strong><div style="font-size:11px;color:var(--muted)">${l.email}</div></td>
+                  <td style="color:#6ee7b7;font-weight:700">${l.time}</td>
+                  <td>${l.device} · ${l.os}<div style="font-size:11px;color:var(--muted)">CPU: ${l.cores}</div></td>
+                  <td>${l.browser}</td>
+                  <td>${l.screen} (VP: ${l.viewport})<div style="font-size:11px;color:var(--muted)">${l.tz} · ${l.lang}</div></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `}
+      </div>
+    </div>
+  `;
+}
+
+function downloadLogs() {
+  const data = localStorage.getItem('11a5_student_logs') || '[]';
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
+  a.download = 'log-hoc-sinh-11a5.json';
+  a.click();
+  toast('Đã tải xuống file log JSON');
+}
+
+function handleClearLogs() {
+  if (!user || user.role !== 'dev') return;
+  if (!confirmClearLogs) {
+    confirmClearLogs = true;
+    toast('Bấm lại nút Xóa để xác nhận quyền Dev');
+    renderAdmin(document.getElementById('app-main'));
+    return;
+  }
+  confirmClearLogs = false;
+  localStorage.removeItem('11a5_student_logs');
+  toast('Đã xóa toàn bộ nhật ký đăng nhập');
+  renderAdmin(document.getElementById('app-main'));
+}
+
+// === ANSWER KEY MODAL (TEACHER & DEV ONLY) ===
+function openKeys() {
+  if (!user || user.role === 'student') return;
+  document.getElementById('key-modal').classList.remove('hidden');
+  renderKeys('phys');
+}
+function closeKeys() {
+  document.getElementById('key-modal').classList.add('hidden');
+}
+function renderKeys(sub) {
+  ['phys', 'hist', 'tech'].forEach(k => document.getElementById('ktab-' + k).classList.toggle('active', k === sub));
+  const list = SUBJECT_DATA[sub].mcqs;
+  document.getElementById('key-grid').innerHTML = list.map((it, i) => `
+    <div style="padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid var(--line);display:flex;justify-content:space-between;font-size:12px">
+      <span style="color:var(--muted)">Câu ${i+1}</span>
+      <strong style="color:#34d399">${'ABCD'[it.a]}</strong>
+    </div>
+  `).join('');
+}
+
+document.addEventListener('keydown', e => {
+  if (!user || curSub === 'home' || curSub === 'admin') return;
+  if (document.activeElement && ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+  if (st.tab[curSub] !== 'mcq') return;
+  if (e.key === 'ArrowLeft') moveIdx(curSub, -1);
+  else if (e.key === 'ArrowRight') moveIdx(curSub, 1);
+  else if ('1234'.includes(e.key)) pickAns(curSub, st.idx[curSub], Number(e.key) - 1);
+  else if ('abcdABCD'.includes(e.key)) pickAns(curSub, st.idx[curSub], 'ABCD'.indexOf(e.key.toUpperCase()));
+});
+
+setRole('student');
+</script>
+</body>
+</html>
