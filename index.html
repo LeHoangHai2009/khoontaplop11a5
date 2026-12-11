@@ -4,13 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="author" content="Lê Hoàng Hải">
-<title>Kho ôn tập lớp 11A5 — Vật lí · Lịch sử · Công nghệ</title>
+<title>Kho ôn tập lớp 11A5 — Vật lí · Lịch sử · Công nghệ · GDQP & AN</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
 :root{
-  --bg:#060609;--card:#111118;--card-2:#171722;--line:rgba(255,255,255,.11);
+  --bg:#06060a;--card:#111119;--card-2:#171723;--line:rgba(255,255,255,.11);
   --ink:#f8fafc;--muted:#9ca3af;--sunset:linear-gradient(135deg,#FF512F,#F09819);
-  --accent:#f43f5e;--accent-2:#38bdf8;--accent-glow:rgba(244,63,94,.24);
-  --ease:cubic-bezier(.22,1,.36,1);
+  --accent:#f43f5e;--accent-2:#38bdf8;--accent-glow:rgba(244,63,94,.26);
+  --ease:cubic-bezier(.22,1,.36,1);--spring:cubic-bezier(.34,1.56,.64,1);
 }
 *{box-sizing:border-box;margin:0;padding:0}
 body{
@@ -24,47 +25,57 @@ svg.ico{width:16px;height:16px;stroke:currentColor;stroke-width:1.9;fill:none;st
 svg.ico-lg{width:22px;height:22px}
 .hidden{display:none!important}
 
-/* === PAGE IN / OUT & STAGGER ANIMATIONS === */
+/* === GPU-ACCELERATED ANIMATIONS === */
 @keyframes pageIn{
-  from{opacity:0;transform:translate3d(0,18px,0) scale(.988)}
+  from{opacity:0;transform:translate3d(0,20px,0) scale(.985)}
   to{opacity:1;transform:translate3d(0,0,0) scale(1)}
 }
 @keyframes pageOut{
   from{opacity:1;transform:translate3d(0,0,0) scale(1)}
-  to{opacity:0;transform:translate3d(0,-14px,0) scale(.988)}
+  to{opacity:0;transform:translate3d(0,-14px,0) scale(.985)}
 }
-@keyframes popIn{
-  from{opacity:0;transform:scale(.95)}
-  to{opacity:1;transform:scale(1)}
+@keyframes popSpring{
+  0%{opacity:0;transform:scale(.92)}
+  70%{opacity:1;transform:scale(1.015)}
+  100%{opacity:1;transform:scale(1)}
 }
 @keyframes spinConic{to{transform:rotate(360deg)}}
 @keyframes veilSweep{
   0%{opacity:0;transform:translate3d(-100%,0,0)}
-  45%{opacity:.85;transform:translate3d(0,0,0)}
+  45%{opacity:.9;transform:translate3d(0,0,0)}
   100%{opacity:0;transform:translate3d(100%,0,0)}
 }
-@keyframes pulseRing{
-  0%{transform:scale(.92);opacity:.85}
-  70%{transform:scale(1.55);opacity:0}
-  100%{transform:scale(1.55);opacity:0}
+@keyframes barShimmer{
+  0%{background-position:0% 50%}
+  100%{background-position:200% 50%}
+}
+@keyframes beaconPulse{
+  0%{r:18;opacity:.75}
+  100%{r:34;opacity:0}
+}
+@keyframes floatOrb{
+  0%,100%{transform:translate3d(0,0,0) scale(1)}
+  50%{transform:translate3d(14px,-10px,0) scale(1.06)}
 }
 @keyframes toastIn{
-  from{opacity:0;transform:translate3d(0,14px,0)}
-  to{opacity:1;transform:translate3d(0,0,0)}
+  from{opacity:0;transform:translate3d(0,16px,0) scale(.96)}
+  to{opacity:1;transform:translate3d(0,0,0) scale(1)}
 }
-.anim-in{animation:pageIn .42s var(--ease) both;will-change:transform,opacity}
+
+.anim-in{animation:pageIn .44s var(--ease) both;will-change:transform,opacity}
 .anim-out{animation:pageOut .2s ease-in forwards;will-change:transform,opacity;pointer-events:none}
-.anim-pop{animation:popIn .26s var(--ease) both;will-change:transform,opacity}
-.stagger-1{animation:pageIn .42s var(--ease) .04s both}
-.stagger-2{animation:pageIn .42s var(--ease) .1s both}
-.stagger-3{animation:pageIn .42s var(--ease) .16s both}
-.stagger-4{animation:pageIn .42s var(--ease) .22s both}
+.anim-pop{animation:popSpring .34s var(--spring) both;will-change:transform,opacity}
+.stagger-1{animation:pageIn .44s var(--ease) .04s both}
+.stagger-2{animation:pageIn .44s var(--ease) .1s both}
+.stagger-3{animation:pageIn .44s var(--ease) .16s both}
+.stagger-4{animation:pageIn .44s var(--ease) .22s both}
 
 .transition-veil{
   position:fixed;inset:0;z-index:45;pointer-events:none;opacity:0;
   background:linear-gradient(90deg,transparent,var(--accent-glow),transparent);
 }
 .transition-veil.active{animation:veilSweep .46s var(--ease) both}
+#confetti-canvas{position:fixed;inset:0;z-index:55;pointer-events:none}
 
 /* === 1. GLOBAL VIDEO BACKGROUND === */
 .bg-stage{position:fixed;inset:0;z-index:0;background:#000;overflow:hidden;pointer-events:none}
@@ -74,34 +85,40 @@ svg.ico-lg{width:22px;height:22px}
   backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
   transition:background .4s ease;
 }
-.bg-dimmer.portal-mode{background:rgba(5,5,8,.92);backdrop-filter:none;-webkit-backdrop-filter:none}
+.bg-dimmer.portal-mode{background:rgba(5,5,9,.92);backdrop-filter:none;-webkit-backdrop-filter:none}
 
-/* Subject-Specific Ambient Backdrop Layers */
+/* Subject-Specific Ambient Backdrops */
 .theme-backdrop{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .45s ease}
 .theme-backdrop.show{opacity:1}
 .bg-phys{
   background:
-    radial-gradient(circle at 82% 16%,rgba(244,63,94,.16),transparent 42%),
-    radial-gradient(circle at 14% 82%,rgba(56,189,248,.13),transparent 44%),
+    radial-gradient(circle at 82% 16%,rgba(244,63,94,.17),transparent 42%),
+    radial-gradient(circle at 14% 82%,rgba(56,189,248,.14),transparent 44%),
     linear-gradient(rgba(56,189,248,.045) 1px,transparent 1px),
     linear-gradient(90deg,rgba(56,189,248,.045) 1px,transparent 1px);
   background-size:100% 100%,100% 100%,32px 32px,32px 32px;
 }
 .bg-hist{
   background:
-    radial-gradient(circle at 80% 18%,rgba(245,158,11,.17),transparent 45%),
-    radial-gradient(circle at 18% 82%,rgba(180,83,9,.16),transparent 46%),
+    radial-gradient(circle at 80% 18%,rgba(245,158,11,.18),transparent 45%),
+    radial-gradient(circle at 18% 82%,rgba(180,83,9,.17),transparent 46%),
     repeating-radial-gradient(circle at 50% 50%,rgba(245,158,11,.035) 0,rgba(245,158,11,.035) 1px,transparent 1px,transparent 44px);
 }
 .bg-tech{
   background:
-    radial-gradient(circle at 85% 15%,rgba(6,182,212,.17),transparent 44%),
-    radial-gradient(circle at 15% 85%,rgba(245,158,11,.11),transparent 42%),
+    radial-gradient(circle at 85% 15%,rgba(6,182,212,.18),transparent 44%),
+    radial-gradient(circle at 15% 85%,rgba(245,158,11,.12),transparent 42%),
     linear-gradient(rgba(6,182,212,.06) 1px,transparent 1px),
     linear-gradient(90deg,rgba(6,182,212,.06) 1px,transparent 1px),
     linear-gradient(rgba(6,182,212,.025) 1px,transparent 1px),
     linear-gradient(90deg,rgba(6,182,212,.025) 1px,transparent 1px);
   background-size:100% 100%,100% 100%,64px 64px,64px 64px,16px 16px,16px 16px;
+}
+.bg-qpan{
+  background:
+    radial-gradient(circle at 82% 16%,rgba(16,185,129,.18),transparent 44%),
+    radial-gradient(circle at 16% 84%,rgba(5,150,105,.15),transparent 45%),
+    repeating-radial-gradient(circle at 75% 30%,rgba(16,185,129,.05) 0,rgba(16,185,129,.05) 1px,transparent 1px,transparent 38px);
 }
 
 /* === 2. SPLIT-CARD LOGIN SCREEN === */
@@ -134,7 +151,7 @@ svg.ico-lg{width:22px;height:22px}
   border:1px solid rgba(255,255,255,.16);border-radius:1.35rem;padding:16px;
 }
 .left-caption .tag{font-size:10px;font-weight:800;letter-spacing:.12em;color:#fcd34d}
-.left-caption h2{font-size:20px;font-weight:800;margin:3px 0 4px;line-height:1.25}
+.left-caption h2{font-size:19px;font-weight:800;margin:3px 0 4px;line-height:1.25}
 .left-caption p{font-size:12px;color:rgba(255,255,255,.88)}
 .left-caption .foot{
   margin-top:10px;padding-top:9px;border-top:1px solid rgba(255,255,255,.15);
@@ -142,20 +159,21 @@ svg.ico-lg{width:22px;height:22px}
 }
 
 .login-right{
-  position:relative;width:55%;padding:26px 38px;border-radius:2rem;
+  position:relative;width:55%;padding:24px 36px;border-radius:2rem;
   display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;
 }
 .sunset-orb{
   position:absolute;top:-48px;left:-48px;width:256px;height:256px;border-radius:50%;
-  background:var(--sunset);filter:blur(80px);opacity:.2;pointer-events:none;
+  background:var(--sunset);filter:blur(80px);opacity:.22;pointer-events:none;
+  animation:floatOrb 8s ease-in-out infinite;
 }
-.login-head{text-align:center;margin-bottom:16px;position:relative;z-index:2}
+.login-head{text-align:center;margin-bottom:14px;position:relative;z-index:2}
 .login-head h1{font-size:40px;font-weight:600;letter-spacing:-.03em;color:#111827;line-height:1.12}
 .login-head p{font-size:14px;color:#6b7280;margin-top:4px}
 
 .role-tabs{
   position:relative;z-index:2;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;
-  background:#f3f4f6;border:1px solid #e5e7eb;padding:5px;border-radius:1rem;margin-bottom:12px;
+  background:#f3f4f6;border:1px solid #e5e7eb;padding:5px;border-radius:1rem;margin-bottom:10px;
 }
 .role-tab{
   display:inline-flex;align-items:center;justify-content:center;gap:6px;
@@ -166,28 +184,28 @@ svg.ico-lg{width:22px;height:22px}
 .role-tab.active{background:#fff;color:#111827;box-shadow:0 2px 8px rgba(0,0,0,.08)}
 
 .role-info{
-  position:relative;z-index:2;padding:11px 14px;border-radius:1rem;
-  background:#f0f9ff;border:1px solid #bae6fd;margin-bottom:14px;
+  position:relative;z-index:2;padding:10px 14px;border-radius:1rem;
+  background:#f0f9ff;border:1px solid #bae6fd;margin-bottom:12px;
   transition:background .25s ease,border-color .25s ease;
 }
 .role-info.teacher{background:#fffbeb;border-color:#fde68a}
 .role-info.dev{background:#faf5ff;border-color:#e9d5ff}
 .role-info b{display:flex;align-items:center;gap:6px;font-size:12px;color:#0f172a}
-.role-info span{display:block;font-size:11px;color:#4b5563;margin-top:3px;line-height:1.45}
+.role-info span{display:block;font-size:11px;color:#4b5563;margin-top:2px;line-height:1.42}
 
-.social-stack{position:relative;z-index:2;display:flex;flex-direction:column;gap:9px}
+.social-stack{position:relative;z-index:2;display:flex;flex-direction:column;gap:8px}
 .social-btn{
   width:100%;display:flex;align-items:center;justify-content:space-between;
-  background:#f9fafb;border:1px solid #e5e7eb;border-radius:1.25rem;padding:15px 16px;
+  background:#f9fafb;border:1px solid #e5e7eb;border-radius:1.25rem;padding:14px 16px;
   font-size:14px;font-weight:600;color:#1f2937;
-  transition:background .2s ease,border-color .2s ease;
+  transition:background .2s ease,border-color .2s ease,transform .18s var(--ease);
 }
-.social-btn:hover{background:#f3f4f6;border-color:#d1d5db}
+.social-btn:hover{background:#f3f4f6;border-color:#d1d5db;transform:translateY(-1px)}
 .social-btn .left{display:flex;align-items:center;gap:12px}
 .social-btn .arr{color:#9ca3af;transition:transform .2s var(--ease),color .2s ease}
 .social-btn:hover .arr{color:#111827;transform:translateX(3px)}
 
-.or-divider{position:relative;z-index:2;display:flex;align-items:center;gap:12px;margin:13px 0}
+.or-divider{position:relative;z-index:2;display:flex;align-items:center;gap:12px;margin:11px 0}
 .or-divider i{flex:1;height:1px;background:linear-gradient(90deg,transparent,#d1d5db)}
 .or-divider i:last-child{background:linear-gradient(270deg,transparent,#d1d5db)}
 .or-divider span{font-size:10px;font-weight:700;letter-spacing:.2em;color:#9ca3af;text-transform:uppercase}
@@ -195,9 +213,9 @@ svg.ico-lg{width:22px;height:22px}
 .input-group{
   position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:8px;
   background:#f9fafb;border:1px solid #e5e7eb;border-radius:1.25rem;padding:8px;
-  transition:background .2s ease,border-color .2s ease;
+  transition:background .2s ease,border-color .2s ease,box-shadow .2s ease;
 }
-.input-group:focus-within{background:#fff;border-color:#111827}
+.input-group:focus-within{background:#fff;border-color:#111827;box-shadow:0 6px 20px rgba(0,0,0,.06)}
 .input-fields{flex:1;padding-left:8px;min-width:0}
 .input-fields label{display:block;font-size:11px;font-weight:600;color:#6b7280}
 .input-fields input{
@@ -206,6 +224,15 @@ svg.ico-lg{width:22px;height:22px}
 .input-fields input::placeholder{color:#9ca3af;font-weight:500}
 .sub-fields{display:flex;gap:8px;margin-top:6px;padding-top:6px;border-top:1px solid #e5e7eb}
 .sub-fields input{font-size:12px}
+
+.remember-row{
+  position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;
+  margin-top:8px;padding:0 4px;font-size:12px;color:#4b5563;
+}
+.remember-label{display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-weight:600;user-select:none}
+.remember-label input{width:15px;height:15px;accent-color:#111827;cursor:pointer}
+.forget-btn{font-size:11px;font-weight:700;color:#e11d48}
+.forget-btn:hover{text-decoration:underline}
 
 .conic-wrap{position:relative;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;flex-shrink:0}
 .conic-glow{
@@ -228,18 +255,18 @@ svg.ico-lg{width:22px;height:22px}
 .conic-wrap:hover .conic-btn svg{transform:translateX(2px)}
 
 .login-err{color:#e11d48;font-size:12px;font-weight:600;margin-top:8px;padding-left:6px}
-.login-foot{position:relative;z-index:2;text-align:center;font-size:13px;color:#6b7280;padding-top:14px}
+.login-foot{position:relative;z-index:2;text-align:center;font-size:13px;color:#6b7280;padding-top:12px}
 .sunset-link{font-weight:700;background:var(--sunset);-webkit-background-clip:text;background-clip:text;color:transparent}
 
 /* === 3. STUDY PORTAL SHELL === */
 .portal{position:relative;z-index:10;min-height:100vh;display:flex;flex-direction:column}
 .topbar{
-  position:sticky;top:0;z-index:30;background:rgba(10,10,15,.88);
+  position:sticky;top:0;z-index:30;background:rgba(10,10,16,.9);
   backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
   border-bottom:1px solid var(--line);
 }
 .topbar-inner{
-  max-width:1240px;margin:0 auto;padding:10px 16px;
+  max-width:1280px;margin:0 auto;padding:10px 16px;
   display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;
 }
 .brand-btn{display:flex;align-items:center;gap:10px;text-align:left}
@@ -252,8 +279,8 @@ svg.ico-lg{width:22px;height:22px}
   border-radius:14px;border:1px solid var(--line);overflow-x:auto;max-width:100%;
 }
 .nav-pill{
-  display:inline-flex;align-items:center;gap:7px;
-  padding:7px 13px;border-radius:10px;font-size:12px;font-weight:700;color:#cbd5e1;
+  display:inline-flex;align-items:center;gap:6px;
+  padding:7px 12px;border-radius:10px;font-size:12px;font-weight:700;color:#cbd5e1;
   white-space:nowrap;transition:background .2s ease,color .2s ease,transform .18s var(--ease);
 }
 .nav-pill:hover{color:#fff;background:rgba(255,255,255,.09)}
@@ -271,50 +298,77 @@ svg.ico-lg{width:22px;height:22px}
 .btn-key{
   display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:11px;
   background:rgba(16,185,129,.16);border:1px solid rgba(52,211,153,.35);color:#6ee7b7;font-size:12px;font-weight:700;
+  transition:background .18s ease,transform .16s ease;
 }
+.btn-key:hover{background:rgba(16,185,129,.26);transform:translateY(-1px)}
+.btn-retry{
+  display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:11px;
+  background:rgba(245,158,11,.16);border:1px solid rgba(251,191,36,.38);color:#fcd34d;font-size:12px;font-weight:700;
+  transition:background .18s ease,transform .16s ease;
+}
+.btn-retry:hover{background:rgba(245,158,11,.26);transform:translateY(-1px)}
 .btn-exit{
   display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:11px;
   background:rgba(244,63,94,.16);border:1px solid rgba(251,113,133,.35);color:#fda4af;font-size:12px;font-weight:700;
 }
 
-.main-wrap{flex:1;max-width:1240px;width:100%;margin:0 auto;padding:22px 16px 56px}
+.main-wrap{flex:1;max-width:1280px;width:100%;margin:0 auto;padding:22px 16px 56px}
 .panel{
-  background:rgba(16,16,23,.92);border:1px solid var(--line);border-radius:1.5rem;padding:22px;margin-bottom:16px;
+  background:rgba(16,16,23,.93);border:1px solid var(--line);border-radius:1.5rem;padding:22px;margin-bottom:16px;
   backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
 }
-/* Subject-Distinct Panel Accents */
-.panel.theme-phys{background:linear-gradient(155deg,rgba(24,14,24,.94),rgba(12,15,24,.95));border-color:rgba(244,63,94,.28)}
-.panel.theme-hist{background:linear-gradient(155deg,rgba(28,21,13,.94),rgba(17,14,11,.95));border-color:rgba(245,158,11,.32)}
-.panel.theme-tech{background:linear-gradient(155deg,rgba(10,24,36,.94),rgba(10,16,26,.95));border-color:rgba(6,182,212,.32)}
+.panel.theme-phys{background:linear-gradient(155deg,rgba(24,14,24,.95),rgba(12,15,24,.96));border-color:rgba(244,63,94,.3)}
+.panel.theme-hist{background:linear-gradient(155deg,rgba(28,21,13,.95),rgba(17,14,11,.96));border-color:rgba(245,158,11,.34)}
+.panel.theme-tech{background:linear-gradient(155deg,rgba(10,24,36,.95),rgba(10,16,26,.96));border-color:rgba(6,182,212,.34)}
+.panel.theme-qpan{background:linear-gradient(155deg,rgba(10,28,22,.95),rgba(10,18,16,.96));border-color:rgba(16,185,129,.34)}
 
-.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
 .sub-card{
-  background:rgba(17,17,24,.94);border:1px solid var(--line);border-radius:1.5rem;padding:22px;
+  --mx:50%;--my:50%;
+  background:rgba(17,17,24,.95);border:1px solid var(--line);border-radius:1.5rem;padding:20px;
   display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;
+  transform-style:preserve-3d;
   transition:transform .25s var(--ease),border-color .25s ease,box-shadow .25s ease;will-change:transform;
 }
-.sub-card:hover{transform:translateY(-4px);border-color:rgba(255,255,255,.28);box-shadow:0 18px 38px rgba(0,0,0,.45)}
+.sub-card::before{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s ease;
+  background:radial-gradient(280px circle at var(--mx) var(--my),rgba(255,255,255,.11),transparent 70%);
+}
+.sub-card:hover::before{opacity:1}
+.sub-card:hover{border-color:rgba(255,255,255,.32);box-shadow:0 22px 44px rgba(0,0,0,.5)}
+
 .icon-box{
-  width:46px;height:46px;border-radius:14px;display:grid;place-items:center;
+  width:44px;height:44px;border-radius:13px;display:grid;place-items:center;
   border:1px solid rgba(255,255,255,.14);
 }
 .prog-bar{height:7px;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden;margin-top:6px}
-.prog-bar i{display:block;height:100%;background:var(--sunset);transition:width .35s var(--ease)}
+.prog-bar i{
+  display:block;height:100%;
+  background:linear-gradient(90deg,#FF512F,#F09819,#FF512F);background-size:200% 100%;
+  animation:barShimmer 3s linear infinite;transition:width .4s var(--ease);
+}
 
 .btn-solid{
-  width:100%;margin-top:16px;padding:11px 16px;border-radius:12px;
-  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  width:100%;margin-top:15px;padding:11px 14px;border-radius:12px;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
   font-size:12px;font-weight:800;color:#fff;background:var(--accent);
-  transition:transform .16s ease,opacity .16s ease;
+  transition:transform .16s ease,opacity .16s ease,box-shadow .2s ease;
 }
-.btn-solid:hover{opacity:.92;transform:translateY(-1px)}
+.btn-solid:hover{opacity:.94;transform:translateY(-1px);box-shadow:0 8px 22px var(--accent-glow)}
+
+.complete-card{
+  margin-top:16px;padding:18px;border-radius:1.25rem;
+  background:linear-gradient(135deg,rgba(16,185,129,.18),rgba(6,182,212,.14));
+  border:1px solid rgba(52,211,153,.4);
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;
+}
 
 /* Interactive Subject Simulation Canvas Card */
 .sim-box{
   border-radius:1.35rem;border:1px solid var(--line);background:rgba(6,8,13,.88);
   padding:16px;margin-bottom:16px;position:relative;overflow:hidden;
 }
-.sim-canvas{width:100%;height:190px;display:block;border-radius:12px;background:rgba(0,0,0,.35)}
+.sim-canvas{width:100%;height:195px;display:block;border-radius:12px;background:rgba(0,0,0,.38)}
 .sim-controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;font-size:12px}
 .sim-pill{
   padding:6px 11px;border-radius:9px;font-size:11px;font-weight:700;
@@ -329,13 +383,13 @@ svg.ico-lg{width:22px;height:22px}
   padding:10px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(245,158,11,.2);
   text-align:left;transition:all .2s var(--ease);
 }
-.tl-node:hover,.tl-node.active{background:rgba(245,158,11,.16);border-color:#fbbf24;transform:translateY(-2px)}
+.tl-node:hover,.tl-node.active{background:rgba(245,158,11,.18);border-color:#fbbf24;transform:translateY(-2px)}
 .tl-node b{display:block;font-size:13px;color:#fcd34d}
 .tl-node span{display:block;font-size:11px;color:#d1d5db;margin-top:2px}
 .map-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:14px;align-items:center;margin-top:12px}
-.sea-svg{width:100%;height:230px;background:rgba(12,10,8,.7);border-radius:14px;border:1px solid rgba(245,158,11,.2)}
-.sea-region{cursor:pointer;transition:opacity .2s ease,transform .2s ease}
-.sea-region:hover{opacity:.9}
+.sea-svg{width:100%;height:230px;background:rgba(12,10,8,.74);border-radius:14px;border:1px solid rgba(245,158,11,.22)}
+.sea-region{cursor:pointer}
+.beacon-ring{animation:beaconPulse 2.2s ease-out infinite}
 
 /* Workspace Tabs & MCQ */
 .ws-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
@@ -361,9 +415,9 @@ svg.ico-lg{width:22px;height:22px}
   display:flex;align-items:flex-start;gap:11px;font-size:14px;
   transition:transform .16s var(--ease),background .16s ease,border-color .16s ease;
 }
-.opt-btn:hover{background:rgba(255,255,255,.1);transform:translateX(3px)}
-.opt-btn.correct{background:rgba(16,185,129,.18);border-color:#34d399;color:#a7f3d0;font-weight:700}
-.opt-btn.wrong{background:rgba(244,63,94,.18);border-color:#fb7185;color:#fecdd3}
+.opt-btn:hover{background:rgba(255,255,255,.1);transform:translateX(4px)}
+.opt-btn.correct{background:rgba(16,185,129,.2);border-color:#34d399;color:#a7f3d0;font-weight:700;animation:popSpring .28s var(--spring)}
+.opt-btn.wrong{background:rgba(244,63,94,.2);border-color:#fb7185;color:#fecdd3;animation:popSpring .28s var(--spring)}
 .opt-key{
   width:26px;height:26px;border-radius:8px;background:rgba(255,255,255,.1);
   display:grid;place-items:center;font-size:12px;font-weight:800;flex-shrink:0;
@@ -377,7 +431,9 @@ svg.ico-lg{width:22px;height:22px}
 .pal-btn{
   padding:7px 0;border-radius:8px;font-size:12px;font-weight:600;
   background:rgba(255,255,255,.06);border:1px solid var(--line);color:#9ca3af;
+  transition:transform .14s ease,background .16s ease;
 }
+.pal-btn:hover{transform:scale(1.06)}
 .pal-btn.ok{background:rgba(16,185,129,.22);border-color:rgba(52,211,153,.4);color:#6ee7b7}
 .pal-btn.no{background:rgba(244,63,94,.22);border-color:rgba(251,113,133,.4);color:#fda4af}
 .pal-btn.cur{outline:2px solid #fff;color:#fff}
@@ -386,6 +442,7 @@ svg.ico-lg{width:22px;height:22px}
   display:flex;align-items:center;justify-content:space-between;gap:12px;
   padding:12px 14px;margin-top:8px;border-radius:12px;
   background:rgba(255,255,255,.04);border:1px solid var(--line);font-size:13px;
+  transition:background .2s ease,border-color .2s ease;
 }
 .tf-row.ok{border-color:rgba(52,211,153,.45);background:rgba(16,185,129,.12)}
 .tf-row.no{border-color:rgba(251,113,133,.45);background:rgba(244,63,94,.12)}
@@ -400,7 +457,7 @@ svg.ico-lg{width:22px;height:22px}
 .flip-stage{perspective:1000px;max-width:620px;margin:12px auto}
 .flip-inner{
   position:relative;width:100%;min-height:200px;transform-style:preserve-3d;
-  transition:transform .46s var(--ease);cursor:pointer;will-change:transform;
+  transition:transform .52s var(--spring);cursor:pointer;will-change:transform;
 }
 .flip-inner.flipped{transform:rotateY(180deg)}
 .flip-side{
@@ -408,6 +465,7 @@ svg.ico-lg{width:22px;height:22px}
   border-radius:1.35rem;padding:24px;display:flex;flex-direction:column;
   align-items:center;justify-content:center;text-align:center;
   background:linear-gradient(145deg,#1e1e26,#131318);border:1px solid rgba(255,255,255,.15);
+  box-shadow:0 16px 36px rgba(0,0,0,.35);
 }
 .flip-side.back{transform:rotateY(180deg);background:linear-gradient(145deg,#064e3b,#111827);border-color:rgba(52,211,153,.4)}
 
@@ -424,20 +482,26 @@ svg.ico-lg{width:22px;height:22px}
 }
 .toast{
   position:fixed;right:16px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:60;
-  padding:11px 16px;border-radius:12px;background:#18181f;border:1px solid rgba(255,255,255,.2);
+  padding:11px 16px;border-radius:12px;background:#18181f;border:1px solid rgba(255,255,255,.22);
   color:#fff;font-size:12px;font-weight:700;box-shadow:0 12px 30px rgba(0,0,0,.55);
-  animation:toastIn .26s var(--ease) both;
+  animation:toastIn .28s var(--spring) both;
 }
 .footer-bar{
   border-top:1px solid var(--line);background:rgba(10,10,14,.92);
   padding:14px 16px calc(14px + env(safe-area-inset-bottom));text-align:center;font-size:12px;color:#9ca3af;
 }
 
+@media(max-width:1050px){
+  .grid-4{grid-template-columns:repeat(2,1fr)}
+}
 @media(max-width:900px){
   .login-card{flex-direction:column;min-height:auto;border-radius:2rem}
   .login-left{width:100%;min-height:220px;border-radius:1.5rem}
   .login-right{width:100%;padding:22px 18px}
-  .grid-3,.mcq-layout,.map-grid{grid-template-columns:1fr}
+  .mcq-layout,.map-grid{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+  .grid-4{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
@@ -446,6 +510,7 @@ svg.ico-lg{width:22px;height:22px}
 </head>
 <body>
 
+<canvas id="confetti-canvas"></canvas>
 <div id="transition-veil" class="transition-veil"></div>
 
 <div class="bg-stage">
@@ -466,12 +531,12 @@ svg.ico-lg{width:22px;height:22px}
       <div class="login-left-ui">
         <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
           <span class="pill-glass">LỚP 11A5 · HKI 2026–2027</span>
-          <span class="pill-glass">3 MÔN TÍCH HỢP</span>
+          <span class="pill-glass">4 MÔN TÍCH HỢP</span>
         </div>
         <div class="left-caption">
           <div class="tag">KHO ÔN TẬP LỚP 11A5</div>
-          <h2>Vật lí · Lịch sử · Công nghệ</h2>
-          <p>186 câu trắc nghiệm · 30 cụm Đúng/Sai (154 ý) · 11 chuyên đề tự luận · Mô phỏng trực quan.</p>
+          <h2>Vật lí · Lịch sử · Công nghệ · GDQP &amp; AN</h2>
+          <p>299 câu trắc nghiệm · 33 cụm Đúng/Sai (166 ý) · 14 chuyên đề tự luận · 4 phòng mô phỏng trực quan.</p>
           <div class="foot">
             <span>CRE BY <strong style="color:#fff">LÊ HOÀNG HẢI</strong></span>
             <span>PRO EDITION</span>
@@ -488,7 +553,6 @@ svg.ico-lg{width:22px;height:22px}
           <p>Sign in to your account · Kho ôn tập lớp 11A5</p>
         </div>
 
-        <!-- 3-Tier Role Tabs (Bespoke Vector Icons, No Emojis) -->
         <div class="role-tabs">
           <button type="button" class="role-tab active" id="rtab-student" onclick="setRole('student')">
             <svg class="ico" viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
@@ -504,14 +568,13 @@ svg.ico-lg{width:22px;height:22px}
           </button>
         </div>
 
-        <!-- Role Description Banner (Removed "Điền mẫu" button) -->
         <div class="role-info" id="role-box">
           <b id="role-title">1. Tài khoản Học sinh (Lớp 11A5)</b>
-          <span id="role-desc">Luyện đề &amp; thi thử trọn bộ 3 môn. Hệ thống tự động ghi nhận thông tin thiết bị, trình duyệt và thời gian đăng nhập.</span>
+          <span id="role-desc">Luyện đề &amp; thi thử trọn bộ 4 môn. Hệ thống tự động ghi nhận thông tin thiết bị, trình duyệt và thời gian đăng nhập.</span>
         </div>
 
         <div class="social-stack">
-          <button type="button" class="social-btn" onclick="quickSocial('Google')">
+          <button type="button" class="social-btn" onclick="triggerGoogleSignIn()">
             <span class="left">
               <svg width="20" height="20" viewBox="0 0 24 24">
                 <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/>
@@ -535,14 +598,14 @@ svg.ico-lg{width:22px;height:22px}
 
         <div class="or-divider"><i></i><span>OR</span><i></i></div>
 
-        <form onsubmit="submitLogin(event)">
+        <form id="login-form" method="post" action="#login" autocomplete="on" onsubmit="submitLogin(event)">
           <div class="input-group">
             <div class="input-fields">
               <label for="inp-email">Email</label>
-              <input id="inp-email" type="email" required placeholder="Enter your email">
+              <input id="inp-email" name="username" type="email" autocomplete="username" required placeholder="Enter your email">
               <div class="sub-fields">
-                <input id="inp-pass" type="password" required placeholder="Mật khẩu">
-                <input id="inp-name" type="text" placeholder="Họ và tên">
+                <input id="inp-pass" name="password" type="password" autocomplete="current-password" required placeholder="Mật khẩu">
+                <input id="inp-name" name="fullname" type="text" autocomplete="name" placeholder="Họ và tên">
               </div>
             </div>
             <div class="conic-wrap">
@@ -553,6 +616,15 @@ svg.ico-lg{width:22px;height:22px}
               </button>
             </div>
           </div>
+
+          <div class="remember-row">
+            <label class="remember-label">
+              <input type="checkbox" id="chk-remember" checked>
+              <span>Lưu tài khoản &amp; mật khẩu lên trình duyệt</span>
+            </label>
+            <button type="button" id="btn-forget-saved" class="forget-btn hidden" onclick="clearSavedCreds()">Xóa dữ liệu đã lưu</button>
+          </div>
+
           <div id="login-err" class="login-err hidden"></div>
         </form>
       </div>
@@ -591,12 +663,16 @@ svg.ico-lg{width:22px;height:22px}
           <span>Lịch sử 11 (40)</span>
         </button>
         <button class="nav-pill" id="nav-tech" onclick="goSub('tech')">
-          <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
           <span>Công nghệ 11 (70)</span>
+        </button>
+        <button class="nav-pill" id="nav-qpan" onclick="goSub('qpan')">
+          <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><line x1="12" y1="3" x2="12" y2="12"/></svg>
+          <span>GDQP &amp; AN (113)</span>
         </button>
         <button class="nav-pill hidden" id="nav-admin" onclick="goSub('admin')">
           <svg class="ico" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-          <span>Log HS & Phân quyền</span>
+          <span>Log HS &amp; Cấu hình</span>
         </button>
       </nav>
 
@@ -621,7 +697,7 @@ svg.ico-lg{width:22px;height:22px}
   <main id="app-main" class="main-wrap"></main>
 
   <footer class="footer-bar">
-    <strong>Kho ôn tập lớp 11A5</strong> · Ôn tập HKI Vật lí 11 – Lịch sử 11 – Công nghệ 11 · Cre bởi <strong style="color:#fff">Lê Hoàng Hải</strong>
+    <strong>Kho ôn tập lớp 11A5</strong> · Ôn tập HKI Vật lí 11 – Lịch sử 11 – Công nghệ 11 – GDQP &amp; AN 11 · Cre bởi <strong style="color:#fff">Lê Hoàng Hải</strong>
   </footer>
 </div>
 
@@ -630,8 +706,8 @@ svg.ico-lg{width:22px;height:22px}
   <div class="modal-box anim-pop">
     <div style="padding:16px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center">
       <div>
-        <div style="font-size:10px;font-weight:800;color:#34d399;letter-spacing:.1em">ĐẶC QUYỀN GIÁO VIÊN & DEV</div>
-        <strong style="font-size:16px">Bảng Tra Cứu Nhanh Đáp Án (186 Câu Trắc Nghiệm)</strong>
+        <div style="font-size:10px;font-weight:800;color:#34d399;letter-spacing:.1em">ĐẶC QUYỀN GIÁO VIÊN &amp; DEV</div>
+        <strong style="font-size:16px">Bảng Tra Cứu Nhanh Đáp Án (299 Câu Trắc Nghiệm)</strong>
       </div>
       <button onclick="closeKeys()" style="width:32px;height:32px;border-radius:9px;background:rgba(255,255,255,.1);display:grid;place-items:center">
         <svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -641,34 +717,181 @@ svg.ico-lg{width:22px;height:22px}
       <button onclick="renderKeys('phys')" class="ws-tab active" id="ktab-phys">Vật lí 11 (76)</button>
       <button onclick="renderKeys('hist')" class="ws-tab" id="ktab-hist">Lịch sử 11 (40)</button>
       <button onclick="renderKeys('tech')" class="ws-tab" id="ktab-tech">Công nghệ 11 (70)</button>
+      <button onclick="renderKeys('qpan')" class="ws-tab" id="ktab-qpan">GDQP &amp; AN (113)</button>
     </div>
     <div id="key-grid" style="padding:18px 20px;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px"></div>
   </div>
 </div>
 
 <script>
+const DEFAULT_GOOGLE_CLIENT_ID = '';
+const DEFAULT_LOG_WEBHOOK_URL = '';
+
+// ============================================================================
+// RESILIENT MULTI-LAYER TELEMETRY & STORAGE ENGINE (LOCALSTORAGE + INDEXEDDB + WINDOW.NAME)
+// ============================================================================
+const LOG_STORAGE_KEY = '11a5_student_logs_v2';
+let memoryLogsCache = [];
+let storageHealth = { local: false, idb: false, winName: false };
+
+function openLogsDB() {
+  return new Promise((resolve, reject) => {
+    if (!window.indexedDB) return reject(new Error('No IndexedDB'));
+    const req = indexedDB.open('KhoOnTap11A5_DB', 1);
+    req.onupgradeneeded = e => {
+      const db = e.target.result;
+      if (!db.objectStoreNames.contains('logs')) {
+        db.createObjectStore('logs', { keyPath: 'id' });
+      }
+    };
+    req.onsuccess = e => resolve(e.target.result);
+    req.onerror = e => reject(e.target.error);
+  });
+}
+
+async function syncLogsFromAllStores() {
+  let merged = [];
+  // 1. Read localStorage (and migrate v1 if present)
+  try {
+    const v2 = JSON.parse(localStorage.getItem(LOG_STORAGE_KEY) || '[]');
+    const v1 = JSON.parse(localStorage.getItem('11a5_student_logs') || '[]');
+    if (Array.isArray(v2)) merged.push(...v2);
+    if (Array.isArray(v1)) merged.push(...v1);
+    storageHealth.local = true;
+  } catch {}
+
+  // 2. Read window.name fallback
+  try {
+    if (window.name && window.name.startsWith('11A5_LOGS:')) {
+      const wn = JSON.parse(window.name.slice(10));
+      if (Array.isArray(wn)) merged.push(...wn);
+    }
+    storageHealth.winName = true;
+  } catch {}
+
+  // 3. Read IndexedDB
+  try {
+    const db = await openLogsDB();
+    const idbItems = await new Promise((res, rej) => {
+      const tx = db.transaction('logs', 'readonly');
+      const req = tx.objectStore('logs').getAll();
+      req.onsuccess = () => res(req.result || []);
+      req.onerror = () => rej(req.error);
+    });
+    if (Array.isArray(idbItems)) merged.push(...idbItems);
+    storageHealth.idb = true;
+  } catch {}
+
+  // Deduplicate by id, newest first
+  const map = new Map();
+  for (const item of merged) {
+    if (item && item.id) {
+      const existing = map.get(item.id);
+      if (!existing || (item.updatedAt || 0) >= (existing.updatedAt || 0)) {
+        map.set(item.id, item);
+      }
+    }
+  }
+  const sorted = Array.from(map.values()).sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 300);
+  memoryLogsCache = sorted;
+  await persistLogsToAllStores(sorted);
+  return sorted;
+}
+
+async function persistLogsToAllStores(list) {
+  memoryLogsCache = list;
+  const serialized = JSON.stringify(list);
+  try {
+    localStorage.setItem(LOG_STORAGE_KEY, serialized);
+    localStorage.setItem('11a5_student_logs', serialized);
+    storageHealth.local = true;
+  } catch { storageHealth.local = false; }
+
+  try {
+    window.name = '11A5_LOGS:' + serialized;
+    storageHealth.winName = true;
+  } catch { storageHealth.winName = false; }
+
+  try {
+    const db = await openLogsDB();
+    await new Promise((res, rej) => {
+      const tx = db.transaction('logs', 'readwrite');
+      const store = tx.objectStore('logs');
+      store.clear();
+      list.forEach(item => store.put(item));
+      tx.oncomplete = () => res();
+      tx.onerror = () => rej(tx.error);
+    });
+    storageHealth.idb = true;
+  } catch { storageHealth.idb = false; }
+}
+
+function getLogsSync() {
+  if (memoryLogsCache.length > 0) return memoryLogsCache;
+  try {
+    const arr = JSON.parse(localStorage.getItem(LOG_STORAGE_KEY) || localStorage.getItem('11a5_student_logs') || '[]');
+    if (Array.isArray(arr) && arr.length) {
+      memoryLogsCache = arr;
+      return arr;
+    }
+  } catch {}
+  try {
+    if (window.name && window.name.startsWith('11A5_LOGS:')) {
+      const wn = JSON.parse(window.name.slice(10));
+      if (Array.isArray(wn)) {
+        memoryLogsCache = wn;
+        return wn;
+      }
+    }
+  } catch {}
+  return memoryLogsCache;
+}
+
+function getWebhookUrl() {
+  return (localStorage.getItem('11a5_log_webhook_url') || DEFAULT_LOG_WEBHOOK_URL).trim();
+}
+
+function sendLogToCloudWebhook(record) {
+  const url = getWebhookUrl();
+  if (!url) return;
+  try {
+    fetch(url, {
+      method: 'POST',
+      mode: 'no-cors',
+      keepalive: true,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(record)
+    }).catch(() => {});
+  } catch {}
+}
+
+// ============================================================================
+// THREE-TIER ROLES & AUTHENTICATION
+// ============================================================================
 const ROLES = {
   student: {
     email: 'hocsinh.11a5@edu.vn', pass: '11a5', name: 'Học sinh Lớp 11A5', role: 'student', tag: 'HỌC SINH',
     title: '1. Tài khoản Học sinh (Lớp 11A5)',
-    desc: 'Luyện đề & thi thử trọn bộ 3 môn. Hệ thống tự động ghi nhận thông tin thiết bị, trình duyệt và thời gian đăng nhập.'
+    desc: 'Luyện đề & thi thử trọn bộ 4 môn. Hệ thống tự động ghi nhận thông tin thiết bị, trình duyệt và thời gian đăng nhập.'
   },
   teacher: {
     email: 'giaovien@11a5.edu.vn', pass: 'gv11a5', name: 'Giáo viên Lớp 11A5', role: 'teacher', tag: 'GIÁO VIÊN',
     title: '2. Tài khoản Giáo viên (Quản lý Lớp)',
-    desc: 'Mở khóa bảng tra cứu nhanh đáp án toàn bộ 186 câu trắc nghiệm, xem và xuất nhật ký thiết bị học sinh.'
+    desc: 'Mở khóa bảng tra cứu nhanh đáp án toàn bộ 299 câu trắc nghiệm, xem và xuất nhật ký thiết bị học sinh.'
   },
   dev: {
     email: 'lehoanghai.dev@11a5.edu.vn', pass: 'dev11a5', name: 'Lê Hoàng Hải (Dev Root)', role: 'dev', tag: 'DEV · ROOT',
     title: '3. Tài khoản Dev — Quyền Tối Cao Nhất (Root)',
-    desc: 'Toàn quyền hệ thống: Mở khóa bảng đáp án nhanh, kiểm soát toàn bộ dữ liệu và xóa nhật ký thiết bị đăng nhập.'
+    desc: 'Toàn quyền hệ thống: Mở khóa bảng đáp án nhanh, cấu hình Google Sign-In & Webhook, kiểm soát và xóa nhật ký thiết bị.'
   }
 };
 
 let selRole = 'student';
 let user = null;
+let currentSessionLogId = null;
 let curSub = 'home';
 let confirmClearLogs = false;
+let confirmResetAll = false;
 let activeRaf = null;
 
 function stopActiveCanvas() {
@@ -692,13 +915,109 @@ function toast(msg) {
   el.className = 'toast';
   el.textContent = msg;
   document.body.appendChild(el);
-  setTimeout(() => el.remove(), 2600);
+  setTimeout(() => el.remove(), 2700);
+}
+
+function launchConfetti() {
+  const canvas = document.getElementById('confetti-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const palette = ['#f43f5e', '#fbbf24', '#34d399', '#38bdf8', '#a855f7'];
+  const pieces = Array.from({ length: 65 }, () => ({
+    x: canvas.width * 0.5 + (Math.random() - 0.5) * 260,
+    y: canvas.height * 0.45,
+    vx: (Math.random() - 0.5) * 11,
+    vy: -Math.random() * 10 - 3,
+    size: Math.random() * 6 + 4,
+    color: palette[Math.floor(Math.random() * palette.length)],
+    rot: Math.random() * Math.PI * 2,
+    vrot: (Math.random() - 0.5) * 0.25,
+    life: 75
+  }));
+  function frame() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    let alive = false;
+    for (const p of pieces) {
+      if (p.life <= 0) continue;
+      alive = true;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.34;
+      p.rot += p.vrot;
+      p.life--;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = Math.min(1, p.life / 25);
+      ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+      ctx.restore();
+    }
+    if (alive) requestAnimationFrame(frame);
+    else ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+  frame();
+}
+
+// === BROWSER CREDENTIAL STORAGE ===
+function getSavedCredsMap() {
+  try { return JSON.parse(localStorage.getItem('11a5_saved_creds') || '{}'); }
+  catch { return {}; }
+}
+
+function loadSavedCredsForRole(role) {
+  const map = getSavedCredsMap();
+  const saved = map[role];
+  const emailEl = document.getElementById('inp-email');
+  const passEl = document.getElementById('inp-pass');
+  const nameEl = document.getElementById('inp-name');
+  const forgetBtn = document.getElementById('btn-forget-saved');
+  if (saved && saved.email) {
+    emailEl.value = saved.email;
+    passEl.value = saved.pass || '';
+    nameEl.value = saved.name || '';
+    document.getElementById('chk-remember').checked = true;
+    forgetBtn.classList.remove('hidden');
+  } else {
+    emailEl.value = '';
+    passEl.value = '';
+    nameEl.value = '';
+    forgetBtn.classList.add('hidden');
+  }
+}
+
+function persistCredsIfChecked(role, email, pass, name) {
+  const remember = document.getElementById('chk-remember').checked;
+  const map = getSavedCredsMap();
+  if (remember) {
+    map[role] = { email, pass, name };
+    try { localStorage.setItem('11a5_saved_creds', JSON.stringify(map)); } catch {}
+    if (window.PasswordCredential && navigator.credentials) {
+      try {
+        const cred = new PasswordCredential({ id: email, password: pass, name: name || email });
+        navigator.credentials.store(cred).catch(() => {});
+      } catch {}
+    }
+  } else {
+    delete map[role];
+    try { localStorage.setItem('11a5_saved_creds', JSON.stringify(map)); } catch {}
+  }
+}
+
+function clearSavedCreds() {
+  const map = getSavedCredsMap();
+  delete map[selRole];
+  try { localStorage.setItem('11a5_saved_creds', JSON.stringify(map)); } catch {}
+  loadSavedCredsForRole(selRole);
+  toast('Đã xóa tài khoản & mật khẩu đã lưu trên trình duyệt');
 }
 
 function focusEmail() {
   const inp = document.getElementById('inp-email');
   inp.focus();
-  toast('Nhập email và mật khẩu để truy cập hệ thống 11A5');
+  toast('Nhập Email và Mật khẩu đã được cấp để đăng nhập');
 }
 
 function setRole(r) {
@@ -711,8 +1030,73 @@ function setRole(r) {
   document.getElementById('role-title').textContent = ROLES[r].title;
   document.getElementById('role-desc').textContent = ROLES[r].desc;
   document.getElementById('login-err').classList.add('hidden');
+  loadSavedCredsForRole(r);
 }
 
+// === GOOGLE SIGN-IN ===
+function getGoogleClientId() {
+  try { return (localStorage.getItem('11a5_google_client_id') || DEFAULT_GOOGLE_CLIENT_ID).trim(); }
+  catch { return DEFAULT_GOOGLE_CLIENT_ID; }
+}
+
+function parseJwtPayload(token) {
+  const base64Url = token.split('.')[1];
+  const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+  const jsonPayload = decodeURIComponent(atob(base64).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join(''));
+  return JSON.parse(jsonPayload);
+}
+
+function handleGoogleCredentialResponse(response) {
+  try {
+    const profile = parseJwtPayload(response.credential);
+    const email = (profile.email || '').toLowerCase();
+    const fullName = profile.name || email.split('@')[0];
+
+    if (email === ROLES.dev.email) {
+      user = { ...ROLES.dev, email, name: fullName };
+    } else if (email === ROLES.teacher.email) {
+      user = { ...ROLES.teacher, email, name: fullName };
+    } else {
+      user = { ...ROLES.student, email, name: fullName };
+    }
+    recordLoginSession(user, 'Google OAuth');
+    toast('Đăng nhập Google thành công: ' + email);
+    openPortal();
+  } catch {
+    const errEl = document.getElementById('login-err');
+    errEl.textContent = 'Không thể xác thực mã thông báo Google. Vui lòng thử lại.';
+    errEl.classList.remove('hidden');
+  }
+}
+
+function triggerGoogleSignIn() {
+  const clientId = getGoogleClientId();
+  const errEl = document.getElementById('login-err');
+  if (!clientId) {
+    errEl.textContent = 'Chưa liên kết Google Client ID. Quản trị viên (Dev) có thể cấu hình Google Client ID trong mục Quản trị sau khi đăng nhập.';
+    errEl.classList.remove('hidden');
+    return;
+  }
+  if (!window.google || !google.accounts || !google.accounts.id) {
+    errEl.textContent = 'Thư viện Google Sign-In chưa sẵn sàng (kiểm tra kết nối mạng).';
+    errEl.classList.remove('hidden');
+    return;
+  }
+  google.accounts.id.initialize({
+    client_id: clientId,
+    callback: handleGoogleCredentialResponse
+  });
+  google.accounts.id.prompt();
+}
+
+function quickSocial(provider) {
+  const err = document.getElementById('login-err');
+  err.textContent = `Đăng nhập qua ${provider} yêu cầu xác thực bằng Email và Mật khẩu đã được cấp cho tài khoản ${ROLES[selRole].tag}.`;
+  err.classList.remove('hidden');
+  document.getElementById('inp-email').focus();
+}
+
+// === DEVICE TELEMETRY CAPTURE & UPDATE ===
 function getTelemetry() {
   const ua = navigator.userAgent || '';
   const os = /Windows NT 10/.test(ua) ? 'Windows 10/11'
@@ -728,7 +1112,9 @@ function getTelemetry() {
   const device = /iPad|Tablet/i.test(ua) ? 'Tablet' : (/Mobi|Android|iPhone/i.test(ua) ? 'Mobile' : 'Desktop / Laptop');
   const now = new Date();
   return {
-    id: 'HS-' + Date.now().toString(36).toUpperCase(),
+    id: 'LOG-' + now.getTime().toString(36).toUpperCase() + '-' + Math.random().toString(36).slice(2, 5).toUpperCase(),
+    ts: now.getTime(),
+    updatedAt: now.getTime(),
     time: now.toLocaleString('vi-VN', { hour12: false }),
     device, os, browser,
     screen: `${screen.width}×${screen.height}`,
@@ -736,15 +1122,39 @@ function getTelemetry() {
     lang: navigator.language || 'vi-VN',
     tz: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Ho_Chi_Minh',
     cores: navigator.hardwareConcurrency ? navigator.hardwareConcurrency + ' luồng' : 'N/A',
+    touch: ('ontouchstart' in window || navigator.maxTouchPoints > 0) ? 'Cảm ứng' : 'Chuột/Phím',
+    progress: '0 câu',
     ua
   };
 }
 
-function logStudentSession(u) {
+async function recordLoginSession(u, method = 'Email/Pass') {
   const info = getTelemetry();
-  const logs = JSON.parse(localStorage.getItem('11a5_student_logs') || '[]');
-  logs.unshift({ ...info, name: u.name, email: u.email });
-  localStorage.setItem('11a5_student_logs', JSON.stringify(logs.slice(0, 200)));
+  currentSessionLogId = info.id;
+  const record = {
+    ...info,
+    name: u.name,
+    email: u.email,
+    role: u.role,
+    roleTag: u.tag,
+    method
+  };
+  const current = getLogsSync();
+  const next = [record, ...current].slice(0, 300);
+  await persistLogsToAllStores(next);
+  sendLogToCloudWebhook(record);
+}
+
+function updateCurrentSessionProgress() {
+  if (!currentSessionLogId) return;
+  const totalAns = ['phys', 'hist', 'tech', 'qpan'].reduce((sum, s) => sum + Object.keys(st.ans[s]).length + Object.keys(st.tf[s]).length, 0);
+  const list = getLogsSync();
+  const idx = list.findIndex(x => x.id === currentSessionLogId);
+  if (idx !== -1) {
+    list[idx].progress = `${totalAns} ý đã làm`;
+    list[idx].updatedAt = Date.now();
+    persistLogsToAllStores(list);
+  }
 }
 
 function submitLogin(e) {
@@ -775,16 +1185,11 @@ function submitLogin(e) {
       return;
     }
     user = { ...ROLES.student, email, name: custom || (email === ROLES.student.email ? ROLES.student.name : email.split('@')[0]) };
-    logStudentSession(user);
   }
-  openPortal();
-}
 
-function quickSocial(provider) {
-  const err = document.getElementById('login-err');
-  err.textContent = `Đăng nhập qua ${provider} yêu cầu xác thực bằng Email và Mật khẩu đã được cấp cho tài khoản ${ROLES[selRole].tag}.`;
-  err.classList.remove('hidden');
-  document.getElementById('inp-email').focus();
+  recordLoginSession(user, 'Email/Pass');
+  persistCredsIfChecked(selRole, email, pass, custom);
+  openPortal();
 }
 
 function openPortal() {
@@ -817,13 +1222,16 @@ function doLogout() {
   if (main.firstElementChild) main.firstElementChild.classList.add('anim-out');
   setTimeout(() => {
     user = null;
+    currentSessionLogId = null;
     confirmClearLogs = false;
+    confirmResetAll = false;
     document.getElementById('theme-backdrop').className = 'theme-backdrop';
     document.getElementById('portal-view').classList.add('hidden');
     document.getElementById('login-view').classList.remove('hidden');
     document.getElementById('bg-dimmer').classList.remove('portal-mode');
     document.getElementById('bg-vid-global').play().catch(() => {});
     document.getElementById('bg-vid-card').play().catch(() => {});
+    loadSavedCredsForRole(selRole);
   }, 190);
 }
 
@@ -1473,54 +1881,1437 @@ const SUBJECT_DATA = {
       ['Cấu tạo Vật liệu Composite', 'Vật liệu nền (liên kết) + Vật liệu cốt (tăng độ bền).'],
       ['6 bước gia công bánh răng C45', 'Chuẩn bị phôi → Tiện mặt/lỗ → Tiện ĐK ngoài → Phay răng → Bỏ ba via → Kiểm tra.']
     ]
-  }
+  },
+
+  qpan: {
+  "name": "GDQP & AN 11",
+  "color": "emerald",
+  "badge": "AN NINH MẠNG · MÔI TRƯỜNG · PHÒNG KHÔNG NHÂN DÂN",
+  "desc": "Trọn bộ 113 câu trắc nghiệm đề cương HKI, 3 cụm Đúng/Sai tổng hợp & 3 chuyên đề trọng tâm GDQP & AN 11.",
+  "mcqs": [
+    {
+      "q": "Câu 1. Tệ nạn xã hội là gì?",
+      "o": [
+        "Các hành vi có lợi cho xã hội.",
+        "Các hành vi vi phạm đạo đức, pháp luật, gây hại đến cá nhân và cộng đồng.",
+        "Hoạt động giúp đỡ người nghèo.",
+        "Những việc làm tích cực của con người."
+      ],
+      "a": 1,
+      "e": "Tệ nạn xã hội là các hành vi vi phạm đạo đức, pháp luật, gây hại đến cá nhân và cộng đồng."
+    },
+    {
+      "q": "Câu 2. Loại hình tội phạm nào sau đây được coi là tội phạm công nghệ cao?",
+      "o": [
+        "Lừa đảo qua mạng Internet.",
+        "Cướp giật tài sản công khai.",
+        "Buôn bán hàng cấm ngoài chợ.",
+        "Xâm phạm trật tự công cộng."
+      ],
+      "a": 0,
+      "e": "Lừa đảo qua mạng Internet sử dụng công nghệ thông tin, mạng viễn thông nên thuộc tội phạm công nghệ cao."
+    },
+    {
+      "q": "Câu 3. Tệ nạn nào sau đây ảnh hưởng trực tiếp đến sức khỏe và kinh tế gia đình?",
+      "o": [
+        "Sử dụng ma túy.",
+        "Đánh bài giải trí trong gia đình.",
+        "Tham gia hoạt động từ thiện.",
+        "Trồng cây thuốc phiện hợp pháp."
+      ],
+      "a": 0,
+      "e": "Sử dụng ma túy tàn phá trực tiếp sức khỏe người nghiện và làm kiệt quệ kinh tế gia đình."
+    },
+    {
+      "q": "Câu 4. Hành vi nào sau đây thuộc nhóm tội phạm công nghệ cao?",
+      "o": [
+        "Sử dụng phần mềm diệt virus.",
+        "Tấn công hệ thống mạng để chiếm đoạt tài sản.",
+        "Chia sẻ kiến thức về công nghệ thông tin.",
+        "Sử dụng mạng xã hội để kết nối bạn bè."
+      ],
+      "a": 1,
+      "e": "Tấn công hệ thống mạng để chiếm đoạt tài sản là hành vi tội phạm sử dụng công nghệ cao."
+    },
+    {
+      "q": "Câu 5. Hành động nào là giải pháp hiệu quả để phòng chống tệ nạn xã hội?",
+      "o": [
+        "Tăng cường giáo dục đạo đức, pháp luật cho thanh niên.",
+        "Không quan tâm đến những người xung quanh.",
+        "Cung cấp thông tin sai lệch trên mạng xã hội.",
+        "Tham gia các hoạt động tệ nạn để học hỏi."
+      ],
+      "a": 0,
+      "e": "Tăng cường giáo dục đạo đức, pháp luật giúp thanh niên nâng cao nhận thức và tự phòng tránh."
+    },
+    {
+      "q": "Câu 6. Tội phạm công nghệ cao có đặc điểm nào sau đây?",
+      "o": [
+        "Sử dụng công nghệ lạc hậu để thực hiện hành vi phạm tội.",
+        "Tận dụng Internet và thiết bị kỹ thuật số để thực hiện hành vi.",
+        "Thực hiện tội phạm tại nơi công cộng mà không cần công nghệ.",
+        "Chỉ diễn ra ở các khu vực nông thôn."
+      ],
+      "a": 1,
+      "e": "Tội phạm công nghệ cao tận dụng Internet, mạng máy tính và thiết bị số để gây án."
+    },
+    {
+      "q": "Câu 7. Hành động nào là biểu hiện của tệ nạn xã hội?",
+      "o": [
+        "Tham gia hoạt động thể dục thể thao.",
+        "Đánh bạc và tổ chức cá độ bóng đá.",
+        "Tuyên truyền phòng chống ma túy.",
+        "Đóng góp cho quỹ từ thiện."
+      ],
+      "a": 1,
+      "e": "Đánh bạc và tổ chức cá độ bóng đá trái phép là biểu hiện của tệ nạn cờ bạc."
+    },
+    {
+      "q": "Câu 8. Tội phạm sử dụng công nghệ cao thường nhằm vào mục tiêu nào?",
+      "o": [
+        "Truyền bá văn hóa lành mạnh.",
+        "Đánh cắp thông tin cá nhân, tài sản qua mạng.",
+        "Bảo vệ an ninh mạng.",
+        "Xây dựng các trang web giáo dục."
+      ],
+      "a": 1,
+      "e": "Mục tiêu phổ biến của tội phạm công nghệ cao là đánh cắp dữ liệu cá nhân và chiếm đoạt tài sản qua mạng."
+    },
+    {
+      "q": "Câu 9. Nguyên nhân chủ yếu dẫn đến việc thanh niên dễ mắc tệ nạn xã hội là gì?",
+      "o": [
+        "Nhận thức pháp luật kém, môi trường sống không lành mạnh.",
+        "Giáo dục tốt từ gia đình và nhà trường.",
+        "Ý thức tự giác bảo vệ bản thân cao.",
+        "Sự phát triển của công nghệ thông tin."
+      ],
+      "a": 0,
+      "e": "Nhận thức pháp luật hạn chế và môi trường sống thiếu lành mạnh là nguyên nhân chủ yếu."
+    },
+    {
+      "q": "Câu 10. Hành vi nào giúp phòng chống tội phạm sử dụng công nghệ cao?",
+      "o": [
+        "Cung cấp thông tin cá nhân cho người lạ qua mạng xã hội.",
+        "Sử dụng phần mềm bảo mật và tránh truy cập các đường link không rõ nguồn gốc.",
+        "Tham gia vào các nhóm lừa đảo trên mạng.",
+        "Chia sẻ mật khẩu tài khoản với bạn bè."
+      ],
+      "a": 1,
+      "e": "Dùng phần mềm bảo mật và không bấm vào đường link lạ giúp ngăn ngừa mã độc và lừa đảo."
+    },
+    {
+      "q": "Câu 11. Hành vi tổ chức sản xuất, mua bán ma túy trái phép thuộc nhóm tội phạm nào?",
+      "o": [
+        "Tội phạm về ma túy.",
+        "Tội phạm công nghệ cao.",
+        "Tội phạm tài chính.",
+        "Tội phạm kinh tế."
+      ],
+      "a": 0,
+      "e": "Sản xuất, mua bán, tàng trữ, vận chuyển trái phép chất ma túy thuộc nhóm tội phạm về ma túy."
+    },
+    {
+      "q": "Câu 12. Tệ nạn xã hội thường gây ra hậu quả nào?",
+      "o": [
+        "Ổn định xã hội.",
+        "Gây rối trật tự công cộng, suy giảm đạo đức.",
+        "Tăng cường sự phát triển của đất nước.",
+        "Thúc đẩy lối sống lành mạnh."
+      ],
+      "a": 1,
+      "e": "Tệ nạn xã hội làm suy thoái đạo đức, gây mất trật tự an toàn xã hội và phát sinh tội phạm."
+    },
+    {
+      "q": "Câu 13. Tội phạm sử dụng công nghệ cao chủ yếu nhằm vào lĩnh vực nào?",
+      "o": [
+        "Sức khỏe con người.",
+        "Tài chính, ngân hàng và thông tin cá nhân.",
+        "Giáo dục và y tế.",
+        "Thể thao và văn hóa."
+      ],
+      "a": 1,
+      "e": "Lĩnh vực tài chính, ngân hàng, thương mại điện tử và dữ liệu cá nhân là trọng điểm tấn công."
+    },
+    {
+      "q": "Câu 14. Biện pháp nào giúp phòng tránh tệ nạn đánh bạc online?",
+      "o": [
+        "Sử dụng trang web cá cược quốc tế uy tín.",
+        "Tăng cường kiểm soát nội dung truy cập mạng.",
+        "Tham gia đánh bạc để hiểu rõ hơn về nó.",
+        "Cung cấp thông tin tài khoản cá nhân cho bạn bè."
+      ],
+      "a": 1,
+      "e": "Kiểm soát nội dung truy cập mạng, chặn các trang cá cược trái phép giúp phòng tránh đánh bạc online."
+    },
+    {
+      "q": "Câu 15. Hành động nào của học sinh thể hiện ý thức phòng chống tệ nạn xã hội?",
+      "o": [
+        "Tích cực tham gia tuyên truyền phòng chống ma túy.",
+        "Chia sẻ đường dẫn các trang web cá cược.",
+        "Trêu chọc bạn bè tham gia tệ nạn xã hội.",
+        "Lờ đi các hiện tượng tệ nạn xảy ra xung quanh."
+      ],
+      "a": 0,
+      "e": "Học sinh cần tích cực học tập, tuyên truyền phòng chống ma túy và tệ nạn xã hội."
+    },
+    {
+      "q": "Câu 16. Tội phạm công nghệ cao lợi dụng hình thức nào để lừa đảo?",
+      "o": [
+        "Gửi email hoặc tin nhắn giả mạo tổ chức uy tín.",
+        "Chỉ thực hiện giao dịch trực tiếp.",
+        "Không sử dụng mạng xã hội.",
+        "Chỉ giao dịch tiền mặt."
+      ],
+      "a": 0,
+      "e": "Giả mạo email, tin nhắn, website ngân hàng hoặc cơ quan nhà nước (phishing) là thủ đoạn phổ biến."
+    },
+    {
+      "q": "Câu 17. Loại hình tệ nạn xã hội nào hiện nay có xu hướng tăng trên mạng Internet?",
+      "o": [
+        "Lừa đảo qua mạng và đánh bạc online.",
+        "Truyền bá văn hóa phẩm lành mạnh.",
+        "Chia sẻ kinh nghiệm học tập.",
+        "Hoạt động từ thiện qua mạng."
+      ],
+      "a": 0,
+      "e": "Lừa đảo trực tuyến và đánh bạc qua mạng đang diễn biến phức tạp, có xu hướng gia tăng."
+    },
+    {
+      "q": "Câu 18. Phần mềm độc hại thường được sử dụng trong tội phạm công nghệ cao để làm gì?",
+      "o": [
+        "Cải thiện hiệu suất máy tính.",
+        "Đánh cắp thông tin hoặc phá hoại hệ thống.",
+        "Nâng cấp bảo mật máy tính.",
+        "Tăng tốc độ Internet."
+      ],
+      "a": 1,
+      "e": "Phần mềm độc hại (malware, virus, trojan...) dùng để xâm nhập, đánh cắp dữ liệu hoặc phá hoại hệ thống."
+    },
+    {
+      "q": "Câu 19. Để bảo vệ thông tin cá nhân trên mạng, chúng ta cần làm gì?",
+      "o": [
+        "Đặt mật khẩu đơn giản và chia sẻ với nhiều người.",
+        "Sử dụng mật khẩu mạnh và hạn chế chia sẻ thông tin nhạy cảm.",
+        "Công khai tất cả thông tin cá nhân trên mạng xã hội.",
+        "Không cần bảo mật vì không ai quan tâm đến thông tin của mình."
+      ],
+      "a": 1,
+      "e": "Đặt mật khẩu mạnh, bật xác thực hai lớp và hạn chế chia sẻ thông tin nhạy cảm."
+    },
+    {
+      "q": "Câu 20. Phát hiện một trang web lừa đảo, người dân cần làm gì?",
+      "o": [
+        "Báo cáo với cơ quan chức năng có thẩm quyền.",
+        "Tiếp tục sử dụng để thu thập thông tin.",
+        "Chia sẻ với nhiều người khác để cùng tham gia.",
+        "Không làm gì vì không ảnh hưởng đến mình."
+      ],
+      "a": 0,
+      "e": "Kịp thời trình báo, cung cấp thông tin cho cơ quan công an hoặc cơ quan chức năng xử lý."
+    },
+    {
+      "q": "Câu 21. Điền cụm từ thích hợp vào chỗ trống (....) trong khái niệm sau đây: “........... là hiện tượng xã hội tiêu cực, có tính phổ biến, lan truyền, biểu hiện bằng những hành vi vi phạm pháp luật, lệch chuẩn mực xã hội, chuẩn mực đạo đức, gây nguy hiểm cho xã hội”?",
+      "o": [
+        "Tệ nạn xã hội.",
+        "Bạo lực gia đình.",
+        "Bạo lực học đường.",
+        "Tội phạm hình sự."
+      ],
+      "a": 0,
+      "e": "Định nghĩa chuẩn về Tệ nạn xã hội."
+    },
+    {
+      "q": "Câu 22. Tệ nạn mại dâm là các hành vi:",
+      "o": [
+        "Sử dụng trái phép chất ma tuý, nghiện ma tuý, vi phạm pháp luật về ma tuý.",
+        "Mua dâm, bán dâm và các hành vi khác có liên quan đến mua dâm, bán dâm.",
+        "Tin vào những điều mơ hồ dẫn đến cuồng tín, hành động trái với chuẩn mực xã hội.",
+        "Lợi dụng trò chơi để cá cược, sát phạt được thua bằng tiền hoặc lợi ích vật chất khác."
+      ],
+      "a": 1,
+      "e": "Tệ nạn mại dâm gồm hành vi mua dâm, bán dâm và các hành vi liên quan như chứa chấp, môi giới mại dâm."
+    },
+    {
+      "q": "Câu 23. Tệ nạn cờ bạc là các hành vi:",
+      "o": [
+        "Sử dụng trái phép chất ma tuý, nghiện ma tuý, vi phạm pháp luật về ma tuý.",
+        "Mua dâm, bán dâm và các hành vi khác có liên quan đến mua dâm, bán dâm.",
+        "Tin vào những điều mơ hồ dẫn đến cuồng tín, hành động trái với chuẩn mực xã hội.",
+        "Lợi dụng trò chơi để cá cược, sát phạt được thua bằng tiền hoặc lợi ích vật chất khác."
+      ],
+      "a": 3,
+      "e": "Tệ nạn cờ bạc là hành vi lợi dụng trò chơi để cá cược, sát phạt được thua bằng tiền hoặc lợi ích vật chất."
+    },
+    {
+      "q": "Câu 24. Câu ca dao “Bạc ba quan tha hồ mở bát/ Cháo ba đồng chê đắt không ăn” phản ánh về loại tệ nạn xã hội nào dưới đây?",
+      "o": [
+        "Tệ nạn ma túy.",
+        "Tệ nạn cờ bạc.",
+        "Tệ nạn mại dâm.",
+        "Tệ nạn mê tín dị đoan."
+      ],
+      "a": 1,
+      "e": "Câu ca dao phê phán thói ham mê cờ bạc (“mở bát” xóc đĩa, đánh bạc)."
+    },
+    {
+      "q": "Câu 25. Câu tục ngữ nào sau đây phản ánh về tệ nạn mê tín dị đoan?",
+      "o": [
+        "Đánh đề ra đê mà ở.",
+        "Bói ra ma, quét nhà ra rác.",
+        "Đi cuốc đau tay, đi cày mỏi gối.",
+        "Nhịn đói nằm co hơn ăn no vác nặng."
+      ],
+      "a": 1,
+      "e": "“Bói ra ma, quét nhà ra rác” phản ánh sự mê tín dị đoan, bói toán nhảm nhí."
+    },
+    {
+      "q": "Câu 26. Nội dung nào sau đây không phản ánh đúng về khái niệm “tội phạm”?",
+      "o": [
+        "Do pháp nhân thương mại thực hiện một cách vô ý hoặc cố ý.",
+        "Do người mất năng lực trách nhiệm hình sự thực hiện một cách cố ý.",
+        "Là hành vi nguy hiểm cho xã hội được quy định trong Bộ luật Hình sự.",
+        "Do người có năng lực trách nhiệm hình sự thực hiện một cách vô ý hoặc cố ý."
+      ],
+      "a": 1,
+      "e": "Người mất năng lực trách nhiệm hình sự không phải là chủ thể của tội phạm theo Bộ luật Hình sự."
+    },
+    {
+      "q": "Câu 27. Trong Bộ luật Hình sự năm 2015, sửa đổi, bổ sung năm 2017 có bao nhiêu chương quy định về hình phạt các tội phạm?",
+      "o": [
+        "12 chương.",
+        "13 chương.",
+        "14 chương.",
+        "15 chương."
+      ],
+      "a": 2,
+      "e": "Phần thứ hai (Các tội phạm) của Bộ luật Hình sự 2015 (sửa đổi 2017) gồm 14 chương."
+    },
+    {
+      "q": "Câu 28. Nội dung nào sau đây không phản ánh đúng những cách thức hoạt động phổ biến của tội phạm?",
+      "o": [
+        "Câu kết thành các băng nhóm, tổ chức.",
+        "Chỉ lưu động trên phạm vi xã, phường.",
+        "Sử dụng thủ đoạn giả mạo, gian dối.",
+        "Sử dụng vũ khí, công cụ, phương tiện."
+      ],
+      "a": 1,
+      "e": "Tội phạm hiện nay thường hoạt động lưu động liên tỉnh, xuyên quốc gia chứ không chỉ trong phạm vi xã, phường."
+    },
+    {
+      "q": "Câu 29. Tội phạm sử dụng công nghệ cao là những hành vi vi phạm:",
+      "o": [
+        "Pháp luật hình sự.",
+        "Pháp luật dân sự.",
+        "Pháp luật lao động.",
+        "Pháp luật tố tụng."
+      ],
+      "a": 0,
+      "e": "Tội phạm sử dụng công nghệ cao được quy định trong Bộ luật Hình sự nên là hành vi vi phạm pháp luật hình sự."
+    },
+    {
+      "q": "Câu 30. Hành vi sản xuất, mua bán, trao đổi hoặc tặng cho công cụ, thiết bị, phần mềm để sử dụng vào mục đích trái pháp luật sẽ bị xử phạt theo những hình thức nào?",
+      "o": [
+        "Cảnh cáo hoặc phạt tiền.",
+        "Cảnh cáo, phạt tiền và phạt tử hình.",
+        "Cải tạo không giam giữ hoặc cảnh cáo.",
+        "Phạt tiền, phạt cải tạo không giam giữ hoặc phạt tù."
+      ],
+      "a": 3,
+      "e": "Theo Điều 285 Bộ luật Hình sự, người phạm tội bị phạt tiền, phạt cải tạo không giam giữ hoặc phạt tù."
+    },
+    {
+      "q": "Câu 31. Trong dịp Tết Nguyên đán, P rủ mấy bạn đến nhà đánh tú lơ khơ ăn tiền. Nếu nhận được lời mời của P, em nên lựa chọn cách ứng xử nào sau đây?",
+      "o": [
+        "Lập tức đồng ý đến nhà P chơi đánh bài ăn tiền.",
+        "Từ chối nhưng vẫn đến nhà P để xem các bạn chơi.",
+        "Từ chối và khuyên P không nên thực hiện hành vi đó.",
+        "Đồng ý và rủ thêm các bạn khác cùng tham gia cho vui."
+      ],
+      "a": 2,
+      "e": "Cần kiên quyết từ chối và khuyên bạn không tham gia đánh bạc ăn tiền."
+    },
+    {
+      "q": "Câu 32. Xử phạt vi phạm hành chính đối với cá nhân, tổ chức có hành vi:",
+      "o": [
+        "Tham gia hoặc tổ chức hoạt động mê tín dị đoan trong lễ hội.",
+        "Dùng bói toán để thu lợi bất chính từ 200 triệu đồng trở lên.",
+        "Dùng bói toán, đồng bóng gây ảnh hưởng xấu đến an toàn xã hội.",
+        "Sử dụng các hình thức mê tín dị đoan dẫn đến chết người."
+      ],
+      "a": 0,
+      "e": "Tham gia hoặc tổ chức hoạt động mê tín dị đoan trong lễ hội (chưa đến mức truy cứu hình sự) bị xử phạt hành chính."
+    },
+    {
+      "q": "Câu 33. Pháp luật Việt Nam không nghiêm cấm thực hiện hành vi nào sau đây?",
+      "o": [
+        "Mua dâm; bán dâm và tổ chức hoạt động mại dâm.",
+        "Tố giác hành vi: mua dâm, bán dâm, chứa mại dâm.",
+        "Lợi dụng kinh doanh dịch vụ để hoạt động mại dâm.",
+        "Cưỡng bức, môi giới mại dâm và bảo kê mại dâm."
+      ],
+      "a": 1,
+      "e": "Tố giác hành vi mua bán dâm là quyền và trách nhiệm của công dân được pháp luật khuyến khích, bảo vệ."
+    },
+    {
+      "q": "Câu 34. Nội dung nào sau đây không phản ánh đúng trách nhiệm của học sinh trong việc phòng chống tệ nạn xã hội?",
+      "o": [
+        "Học tập đầy đủ các nội dung giáo dục về phòng, chống tệ nạn xã hội.",
+        "Tự giác thực hiện trách nhiệm công dân trong phòng, chống tệ nạn xã hội.",
+        "Gương mẫu thực hiện quy định của pháp luật, quy tắc sinh hoạt cộng đồng.",
+        "Không tham gia hoạt động phòng chống tệ nạn xã hội do địa phương tổ chức."
+      ],
+      "a": 3,
+      "e": "Học sinh cần tích cực tham gia các hoạt động phòng chống tệ nạn xã hội do nhà trường và địa phương tổ chức."
+    },
+    {
+      "q": "Câu 35. Chủ thể nào dưới đây không vi phạm pháp luật về phòng, chống tệ nạn xã hội?",
+      "o": [
+        "Chị V tố cáo với cơ quan công an về hành vi tổ chức đánh bạc của ông P.",
+        "Anh K lợi dụng việc kinh doanh dịch vụ massage để môi giới mại dâm.",
+        "Bạn K vận chuyển giúp ông C 200g ma túy để nhận 1 triệu đồng tiền công.",
+        "Bà S tung tin mình được “thánh cho ăn lộc” để tổ chức hoạt động bói toán."
+      ],
+      "a": 0,
+      "e": "Chị V tố cáo hành vi tổ chức đánh bạc là thực hiện đúng nghĩa vụ công dân."
+    },
+    {
+      "q": "Câu 36. “Sự thay đổi của khí hậu chủ yếu do hoạt động của con người làm thay đổi thành phần khí quyển toàn cầu và sự thay đổi này làm tăng khả năng biến động tự nhiên của khí hậu” - đó là nội dung của khái niệm nào sau đây?",
+      "o": [
+        "Bảo vệ môi trường.",
+        "Ô nhiễm môi trường.",
+        "An ninh môi trường.",
+        "Biến đổi khí hậu."
+      ],
+      "a": 3,
+      "e": "Đây là định nghĩa về Biến đổi khí hậu."
+    },
+    {
+      "q": "Câu 37. Nội dung nào sau đây không phản ánh đúng biểu hiện của biến đổi khí hậu?",
+      "o": [
+        "Mực nước biển dâng cao.",
+        "Lượng mưa thay đổi thất thường.",
+        "Nhiệt độ trung bình toàn cầu tăng cao.",
+        "Giảm các hiện tượng thời tiết cực đoan."
+      ],
+      "a": 3,
+      "e": "Biến đổi khí hậu làm gia tăng các hiện tượng thời tiết cực đoan (bão lũ, hạn hán, nắng nóng...)."
+    },
+    {
+      "q": "Câu 38. Vấn đề nào dưới đây không liên quan đến an ninh môi trường?",
+      "o": [
+        "Thiên tai.",
+        "Dịch bệnh.",
+        "An ninh thông tin.",
+        "An ninh lương thực."
+      ],
+      "a": 2,
+      "e": "An ninh thông tin thuộc lĩnh vực an ninh mạng, không thuộc các yếu tố trực tiếp của an ninh môi trường."
+    },
+    {
+      "q": "Câu 39. Nội dung nào sau đây không phản ánh đúng các tác nhân tiêu cực dẫn đến việc di cư tự do?",
+      "o": [
+        "Đất canh tác bị ô nhiễm, suy thoái.",
+        "Môi trường không khí trong lành.",
+        "Tài nguyên suy giảm, cạn kiệt.",
+        "Hệ sinh thái bị phá hủy."
+      ],
+      "a": 1,
+      "e": "Môi trường không khí trong lành là điều kiện sống tích cực, không phải tác nhân tiêu cực gây di cư tự do."
+    },
+    {
+      "q": "Câu 40. Bảo vệ môi trường không bao gồm hoạt động nào sau đây?",
+      "o": [
+        "Cải thiện chất lượng môi trường.",
+        "Ứng phó với các sự cố môi trường.",
+        "Khắc phục ô nhiễm, suy thoái môi trường.",
+        "Khai thác cạn kiệt tài nguyên thiên nhiên."
+      ],
+      "a": 3,
+      "e": "Khai thác cạn kiệt tài nguyên thiên nhiên là hành vi hủy hoại môi trường."
+    },
+    {
+      "q": "Câu 41. Điền cụm từ thích hợp vào chỗ trống (......) trong khái niệm sau đây: “........... bao gồm các yếu tố vật chất tự nhiên và nhân tạo quan hệ mật thiết với nhau, bao quanh con người, có ảnh hưởng đến đời sống, kinh tế, xã hội, sự tồn tại, phát triển của con người, sinh vật và tự nhiên”.",
+      "o": [
+        "Môi trường.",
+        "Không khí.",
+        "Sinh vật.",
+        "Hệ sinh thái."
+      ],
+      "a": 0,
+      "e": "Định nghĩa Môi trường theo Luật Bảo vệ Môi trường 2020."
+    },
+    {
+      "q": "Câu 42. Yếu tố vật chất nào dưới đây không phải là thành phần của môi trường tự nhiên?",
+      "o": [
+        "Không khí.",
+        "Sinh vật.",
+        "Ánh sáng.",
+        "Dân cư."
+      ],
+      "a": 3,
+      "e": "Dân cư thuộc yếu tố xã hội/nhân tạo, không phải thành phần của môi trường tự nhiên."
+    },
+    {
+      "q": "Câu 43. “Sự biến đổi tính chất vật lí, hoá học, sinh học của thành phần môi trường không phù hợp với quy chuẩn kĩ thuật môi trường, tiêu chuẩn môi trường gây ảnh hưởng xấu đến sức khoẻ con người, sinh vật và tự nhiên” - đó là nội dung của khái niệm nào sau đây?",
+      "o": [
+        "Bảo vệ môi trường.",
+        "Ô nhiễm môi trường.",
+        "An ninh môi trường.",
+        "Biến đổi khí hậu."
+      ],
+      "a": 1,
+      "e": "Định nghĩa Ô nhiễm môi trường theo Luật Bảo vệ Môi trường 2020."
+    },
+    {
+      "q": "Câu 44. Nội dung nào sau đây không phản ánh đúng ý nghĩa của môi trường?",
+      "o": [
+        "Cung cấp tài nguyên cần thiết cho cuộc sống và sản xuất của con người",
+        "Chứa đựng các chất phế thải do con người tạo ra trong sản xuất và cuộc sống.",
+        "Là không gian sống và là nơi cung cấp, lưu trữ thông tin của riêng loài người.",
+        "Là nơi lưu giữ lịch sử tiến hoá của con người, các loài sinh vật và Trái Đất."
+      ],
+      "a": 2,
+      "e": "Môi trường là không gian sống của con người và toàn bộ các loài sinh vật, không phải của riêng loài người."
+    },
+    {
+      "q": "Câu 45. Điền cụm từ thích hợp vào chỗ trống (......) trong khái niệm sau đây: “........... là hệ thống các yếu tố cấu thành môi trường cân bằng để bảo đảm điều kiện sống và phát triển của con người cùng các loài sinh vật trong hệ thống đó”.",
+      "o": [
+        "Bảo vệ môi trường.",
+        "Ô nhiễm môi trường.",
+        "An ninh môi trường.",
+        "Biến đổi khí hậu."
+      ],
+      "a": 2,
+      "e": "Định nghĩa An ninh môi trường."
+    },
+    {
+      "q": "Câu 46. Để bảo vệ môi trường đất, chúng ta không nên thực hiện biện pháp nào sau đây?",
+      "o": [
+        "Lạm dụng thuốc bảo vệ thực vật và phân bón hóa học trong sản xuất.",
+        "Nâng cao ý thức trách nhiệm bảo vệ môi trường đất của cộng đồng cư dân.",
+        "Nhà nước tiến hành cải tạo, phục hồi môi trường đất ở các khu vực ô nhiễm.",
+        "Xem xét tác động và có giải pháp phòng ngừa ô nhiễm trước khi quy hoạch."
+      ],
+      "a": 0,
+      "e": "Lạm dụng thuốc bảo vệ thực vật và phân bón hóa học làm thoái hóa, ô nhiễm đất."
+    },
+    {
+      "q": "Câu 47. Nội dung nào sau đây không phản ánh đúng giải pháp bảo vệ môi trường nước?",
+      "o": [
+        "Không vứt chất thải xuống các sông, suối, ao, hồ.",
+        "Xả nước thải chưa qua xử lí kĩ thuật ra sông, biển.",
+        "Nâng cao ý thức trách nhiệm của cộng đồng dân cư.",
+        "Không để rò rỉ hóa chất độc hại ra môi trường nước."
+      ],
+      "a": 1,
+      "e": "Xả nước thải chưa qua xử lí kĩ thuật ra sông, biển gây ô nhiễm nghiêm trọng nguồn nước."
+    },
+    {
+      "q": "Câu 48. Để bảo vệ môi trường không khí, chúng ta không nên thực hiện hành vi nào sau đây?",
+      "o": [
+        "Thực hiện giám sát, công bố chất lượng môi trường không khí.",
+        "Cảnh báo kịp thời tình trạng ô nhiễm môi trường không khí",
+        "Xả khí thải, chất độc hại chưa qua xử lí kĩ thuật ra môi trường.",
+        "Nâng cao ý thức trách nhiệm bảo vệ môi trường của dân cư."
+      ],
+      "a": 2,
+      "e": "Xả khí thải, chất độc hại chưa qua xử lí ra môi trường làm ô nhiễm không khí."
+    },
+    {
+      "q": "Câu 49. Trong bảo vệ môi trường, pháp luật Việt Nam không nghiêm cấm thực hiện hành vi nào sau đây?",
+      "o": [
+        "Xả nước thải, khí thải chưa được xử lí kĩ thuật ra môi trường.",
+        "Chôn, lấp, đổ chất thải rắn, chất thải nguy hại đúng quy định.",
+        "Phát tán, thải chất độc hại, vi rút chưa kiểm định ra môi trường.",
+        "Sử dụng nguyên liệu chứa yếu tố độc hại vượt mức cho phép."
+      ],
+      "a": 1,
+      "e": "Chôn, lấp, đổ chất thải đúng quy định pháp luật là hoạt động xử lý chất thải hợp pháp."
+    },
+    {
+      "q": "Câu 50. Nội dung nào sau đây không phản ánh đúng trách nhiệm của công dân trong việc bảo vệ môi trường?",
+      "o": [
+        "Tích cực tham gia các hoạt động bảo vệ môi trường.",
+        "Thực hiện các quy định pháp luật về bảo vệ môi trường.",
+        "Tố giác các hành vi vi phạm pháp luật về bảo vệ môi trường.",
+        "Bị động trong việc phòng ngừa, ứng phó với thiên tai, dịch bệnh."
+      ],
+      "a": 3,
+      "e": "Công dân phải chủ động tham gia phòng ngừa, ứng phó với thiên tai, dịch bệnh và sự cố môi trường."
+    },
+    {
+      "q": "Câu 51. Hành vi nào sau đây là vi phạm pháp luật về bảo vệ môi trường?",
+      "o": [
+        "Trồng cây xanh quanh nhà.",
+        "Đổ rác thải sinh hoạt xuống sông, hồ.",
+        "Tái chế chất thải nhựa.",
+        "Xây dựng khu công nghiệp với hệ thống xử lý chất thải đạt chuẩn."
+      ],
+      "a": 1,
+      "e": "Đổ rác thải sinh hoạt xuống sông, hồ là hành vi bị nghiêm cấm theo Luật Bảo vệ Môi trường."
+    },
+    {
+      "q": "Câu 52. Theo Luật Bảo vệ Môi trường, việc xả nước thải chưa qua xử lý ra môi trường thuộc nhóm hành vi nào?",
+      "o": [
+        "Hành vi bảo vệ môi trường.",
+        "Hành vi vi phạm pháp luật.",
+        "Hành vi phát triển bền vững.",
+        "Hành vi an toàn sinh thái."
+      ],
+      "a": 1,
+      "e": "Xả nước thải chưa qua xử lý đạt quy chuẩn kỹ thuật ra môi trường là hành vi vi phạm pháp luật."
+    },
+    {
+      "q": "Câu 53. Khi phát hiện một nhà máy xả thải trái phép, người dân nên làm gì?",
+      "o": [
+        "Báo cáo cơ quan chức năng có thẩm quyền.",
+        "Không làm gì vì không ảnh hưởng đến mình.",
+        "Tự ý xử lý nước thải của nhà máy.",
+        "Lên mạng xã hội chỉ trích nhà máy."
+      ],
+      "a": 0,
+      "e": "Người dân cần báo ngay cho cơ quan chức năng có thẩm quyền (cảnh sát môi trường, chính quyền địa phương)."
+    },
+    {
+      "q": "Câu 54. Hành vi săn bắt động vật quý hiếm trái phép là vi phạm pháp luật gì?",
+      "o": [
+        "Vi phạm pháp luật dân sự.",
+        "Vi phạm pháp luật hình sự.",
+        "Vi phạm pháp luật bảo vệ môi trường.",
+        "Cả B và C đều đúng."
+      ],
+      "a": 3,
+      "e": "Săn bắt động vật hoang dã quý hiếm trái phép vừa vi phạm Luật Bảo vệ Môi trường vừa có thể bị truy cứu trách nhiệm hình sự."
+    },
+    {
+      "q": "Câu 55. Mức phạt cao nhất đối với cá nhân xả thải gây ô nhiễm môi trường nghiêm trọng theo quy định của pháp luật là gì?",
+      "o": [
+        "500 triệu đồng.",
+        "1 tỷ đồng.",
+        "5 tỷ đồng.",
+        "10 tỷ đồng."
+      ],
+      "a": 2,
+      "e": "Mức phạt tiền cao nhất đối với cá nhân trong lĩnh vực bảo vệ môi trường/tội phạm môi trường lên đến 5 tỷ đồng."
+    },
+    {
+      "q": "Câu 56. Hành động nào sau đây là giải pháp bảo vệ môi trường?",
+      "o": [
+        "Tái chế rác thải.",
+        "Đốt rác không kiểm soát.",
+        "Chặt phá rừng trái phép.",
+        "Săn bắt động vật quý hiếm."
+      ],
+      "a": 0,
+      "e": "Tái chế rác thải giúp giảm lượng chất thải và tiết kiệm tài nguyên."
+    },
+    {
+      "q": "Câu 57. Việc sử dụng hóa chất độc hại trong sản xuất nông nghiệp mà không kiểm soát có thể gây hậu quả gì?",
+      "o": [
+        "Tăng năng suất cây trồng.",
+        "Làm ô nhiễm đất và nguồn nước.",
+        "Thúc đẩy phát triển kinh tế.",
+        "Không ảnh hưởng đến môi trường."
+      ],
+      "a": 1,
+      "e": "Hóa chất nông nghiệp tồn dư ngấm vào đất và rửa trôi gây ô nhiễm đất, nước ngầm và sông hồ."
+    },
+    {
+      "q": "Câu 58. Tổ chức nào chịu trách nhiệm chính trong việc xử lý các vi phạm pháp luật về môi trường ở địa phương?",
+      "o": [
+        "Công an môi trường.",
+        "Bộ Tài nguyên và Môi trường.",
+        "Hội Nông dân.",
+        "Cả A và B đều đúng."
+      ],
+      "a": 3,
+      "e": "Lực lượng Cảnh sát/Công an môi trường và cơ quan thuộc Bộ Tài nguyên & Môi trường phối hợp xử lý."
+    },
+    {
+      "q": "Câu 59. Hành vi vứt pin đã qua sử dụng vào rác thải sinh hoạt gây hậu quả gì?",
+      "o": [
+        "Không có ảnh hưởng gì.",
+        "Gây ô nhiễm nguồn nước và đất.",
+        "Tăng cường tái chế pin cũ.",
+        "Là hành động bảo vệ môi trường."
+      ],
+      "a": 1,
+      "e": "Pin cũ chứa chì, thủy ngân, cadimi... ngấm vào đất và nguồn nước gây độc hại lâu dài."
+    },
+    {
+      "q": "Câu 60. Theo pháp luật Việt Nam, hành vi nào sau đây bị nghiêm cấm?",
+      "o": [
+        "Trồng rừng để bảo vệ đất.",
+        "Buôn bán rừng tự nhiên trái phép.",
+        "Tuyên truyền bảo vệ môi trường.",
+        "Sử dụng năng lượng tái tạo."
+      ],
+      "a": 1,
+      "e": "Khai thác, mua bán, vận chuyển lâm sản và rừng tự nhiên trái phép bị pháp luật nghiêm cấm."
+    },
+    {
+      "q": "Câu 61. Nguyên nhân chính dẫn đến ô nhiễm không khí hiện nay là gì?",
+      "o": [
+        "Sự phát triển của ngành năng lượng tái tạo.",
+        "Khí thải từ các phương tiện giao thông và công nghiệp.",
+        "Việc xây dựng khu đô thị mới.",
+        "Sử dụng các thiết bị điện hiện đại."
+      ],
+      "a": 1,
+      "e": "Khí thải từ giao thông vận tải và sản xuất công nghiệp là nguồn gây ô nhiễm không khí chủ yếu."
+    },
+    {
+      "q": "Câu 62. Hành vi khai thác cát trái phép trên sông gây hậu quả nào?",
+      "o": [
+        "Sạt lở bờ sông.",
+        "Tăng trữ lượng nước sông.",
+        "Cải thiện môi trường nước.",
+        "Bảo vệ hệ sinh thái sông."
+      ],
+      "a": 0,
+      "e": "Khai thác cát trái phép làm thay đổi dòng chảy, gây sạt lở nghiêm trọng bờ sông."
+    },
+    {
+      "q": "Câu 63. Để hạn chế ô nhiễm rác thải nhựa, biện pháp nào hiệu quả nhất?",
+      "o": [
+        "Tăng cường sử dụng đồ nhựa một lần.",
+        "Sử dụng túi vải và các sản phẩm thân thiện với môi trường.",
+        "Chôn rác thải nhựa dưới lòng đất.",
+        "Đốt tất cả các loại rác thải nhựa."
+      ],
+      "a": 1,
+      "e": "Thay thế túi ni lông, đồ nhựa dùng một lần bằng túi vải và vật liệu thân thiện môi trường."
+    },
+    {
+      "q": "Câu 64. Luật Bảo vệ Môi trường 2020 quy định đối tượng nào có trách nhiệm bảo vệ môi trường?",
+      "o": [
+        "Chỉ các cơ quan nhà nước.",
+        "Chỉ các doanh nghiệp lớn.",
+        "Mọi cá nhân, tổ chức và cộng đồng dân cư.",
+        "Chỉ những người làm việc trong lĩnh vực môi trường."
+      ],
+      "a": 2,
+      "e": "Bảo vệ môi trường là quyền, nghĩa vụ và trách nhiệm của mọi cơ quan, tổ chức, cộng đồng dân cư và cá nhân."
+    },
+    {
+      "q": "Câu 65. Việc xả dầu thải ra đại dương gây ảnh hưởng nghiêm trọng nhất đến yếu tố nào?",
+      "o": [
+        "Sinh vật biển và môi trường nước.",
+        "Kinh tế nông nghiệp.",
+        "Chất lượng không khí.",
+        "Hoạt động khai thác năng lượng tái tạo."
+      ],
+      "a": 0,
+      "e": "Dầu thải tạo màng ngăn ôxy trên mặt biển, hủy diệt sinh vật biển và làm ô nhiễm môi trường nước."
+    },
+    {
+      "q": "Câu 66 (Câu 16 trong đề). Nguyên nhân chính của hiện tượng \"mưa axit\" là gì?",
+      "o": [
+        "Lượng mưa giảm trong thời gian dài.",
+        "Khí thải chứa lưu huỳnh và nitơ từ công nghiệp và giao thông.",
+        "Sự bốc hơi từ các hồ và biển.",
+        "Nồng độ ôxy trong không khí tăng cao."
+      ],
+      "a": 1,
+      "e": "Khí SO₂ và NOₓ từ đốt nhiên liệu hóa thạch kết hợp hơi nước tạo thành axit rơi xuống theo mưa."
+    },
+    {
+      "q": "Câu 67 (Câu 66). Hành vi nào sau đây là vi phạm pháp luật về bảo vệ tài nguyên rừng?",
+      "o": [
+        "Tái trồng rừng sau khai thác.",
+        "Chặt phá rừng làm nương rẫy trái phép.",
+        "Thực hiện bảo vệ rừng đầu nguồn.",
+        "Tăng cường tuyên truyền ý thức bảo vệ rừng."
+      ],
+      "a": 1,
+      "e": "Chặt phá rừng làm nương rẫy trái phép hủy hoại tài nguyên rừng và bị pháp luật nghiêm cấm."
+    },
+    {
+      "q": "Câu 68 (Câu 67). Biện pháp hiệu quả nhất để giảm thiểu ô nhiễm môi trường từ chất thải công nghiệp là gì?",
+      "o": [
+        "Xây dựng hệ thống xử lý chất thải đạt chuẩn.",
+        "Xả thải trực tiếp ra môi trường để tiết kiệm chi phí.",
+        "Chuyển chất thải công nghiệp sang khu vực dân cư.",
+        "Tăng cường sản xuất chất thải rắn."
+      ],
+      "a": 0,
+      "e": "Đầu tư vận hành hệ thống xử lý chất thải đạt quy chuẩn kỹ thuật trước khi thải ra môi trường."
+    },
+    {
+      "q": "Câu 69 (Câu 68). Hành động đốt rác thải ngoài trời có thể gây ra vấn đề gì?",
+      "o": [
+        "Giảm thiểu rác thải.",
+        "Ô nhiễm không khí nghiêm trọng.",
+        "Tăng độ màu mỡ của đất.",
+        "Không ảnh hưởng đến môi trường."
+      ],
+      "a": 1,
+      "e": "Đốt rác tự phát ngoài trời sinh ra khói bụi độc hại (dioxin, CO, bụi mịn) gây ô nhiễm không khí."
+    },
+    {
+      "q": "Câu 70 (Câu 69). Hành động nào thể hiện trách nhiệm của học sinh trong việc bảo vệ môi trường?",
+      "o": [
+        "Vứt rác bừa bãi trong lớp học.",
+        "Tích cực tham gia các hoạt động trồng cây xanh.",
+        "Sử dụng túi ni lông thường xuyên.",
+        "Phá hoại cảnh quan thiên nhiên trong các chuyến dã ngoại."
+      ],
+      "a": 1,
+      "e": "Học sinh cần giữ gìn vệ sinh trường lớp, hạn chế rác nhựa và tích cực trồng cây xanh."
+    },
+    {
+      "q": "Câu 71 (Câu 70). Lực lượng nào giữ vai trò nòng cốt trong việc tổ chức, hoạt động phòng không nhân dân?",
+      "o": [
+        "Bộ đội địa phương và dân quân tự vệ.",
+        "Bộ đội chủ lực và Bộ đội địa phương.",
+        "Dân quân tự vệ và bộ đội chủ lực.",
+        "Quân đội nhân dân và công an nhân dân."
+      ],
+      "a": 0,
+      "e": "Bộ đội địa phương và dân quân tự vệ giữ vai trò nòng cốt trong tổ chức, hoạt động phòng không nhân dân."
+    },
+    {
+      "q": "Câu 72 (Câu 71). Hoạt động phòng không nhân dân không bao gồm lực lượng chuyên môn nào sau đây?",
+      "o": [
+        "Lực lượng trinh sát.",
+        "Lực lượng ngụy trang.",
+        "Lực lượng đánh địch.",
+        "Lực lượng công an."
+      ],
+      "a": 3,
+      "e": "Các tổ/đội chuyên môn PKND gồm: trinh sát thông báo báo động, ngụy trang sơ tán, đánh địch, cứu hỏa cứu thương khắc phục hậu quả."
+    },
+    {
+      "q": "Câu 73 (Câu 72). Khi tiến công đường không vào lãnh thổ Việt Nam, kẻ địch không tập trung tiến đánh mục tiêu nào sau đây?",
+      "o": [
+        "Các sở chỉ huy tác chiến chiến lược, chiến dịch.",
+        "Những địa phương vùng sâu, vùng xa, thưa thớt dân cư.",
+        "Các đầu mối giao thông, kho tàng, cơ sở hậu cần, kĩ thuật.",
+        "Trụ sở các cơ quan lãnh đạo của Đảng, Nhà nước và Chính phủ."
+      ],
+      "a": 1,
+      "e": "Địch tập trung đánh phá các mục tiêu trọng yếu về chính trị, quân sự, kinh tế, giao thông chứ không đánh vùng sâu vùng xa thưa dân."
+    },
+    {
+      "q": "Câu 74 (Câu 73). Kẻ địch không thực hiện thủ đoạn nào sau đây khi tiến công đường không vào lãnh thổ Việt Nam?",
+      "o": [
+        "Tiến hành đánh phá đồng loạt, liên tục, ác liệt và chỉ diễn ra trong đêm tối.",
+        "Phối hợp với chiến tranh thông tin, chiến tranh tâm lí và các hoạt động khác.",
+        "Tăng cường hoạt động tình báo, trinh sát, nắm chắc các mục tiêu định tiến công.",
+        "Tiến công từ nhiều hướng, từ xa; giành và giữ quyền làm chủ trên không, trên biển."
+      ],
+      "a": 0,
+      "e": "Địch đánh phá cả ngày lẫn đêm bất ngờ, không phải chỉ diễn ra trong đêm tối."
+    },
+    {
+      "q": "Câu 75 (Câu 74). Trong thời bình, Ban Chỉ đạo phòng không nhân dân không được thành lập ở cấp nào sau đây?",
+      "o": [
+        "Quân khu.",
+        "Tỉnh.",
+        "Huyện.",
+        "Xã, thôn."
+      ],
+      "a": 3,
+      "e": "Trong thời bình, Ban Chỉ đạo PKND thành lập ở cấp Trung ương, Quân khu, Tỉnh và Huyện; cấp xã/phường lập trong thời chiến."
+    },
+    {
+      "q": "Câu 76 (Câu 75). Điền cụm từ thích hợp vào chỗ trống (....) trong khái niệm sau đây: “........ là tổng thể các hoạt động và biện pháp phòng không để bảo vệ an toàn tính mạng, tài sản của nhân dân, giảm bớt thiệt hại cho nền kinh tế quốc dân, góp phần bảo tồn tiềm lực chiến tranh”.",
+      "o": [
+        "Địa bàn phòng không nhân dân.",
+        "Thế trận phòng không nhân dân.",
+        "Lực lượng phòng không nhân dân.",
+        "Phòng không nhân dân."
+      ],
+      "a": 3,
+      "e": "Định nghĩa Phòng không nhân dân."
+    },
+    {
+      "q": "Câu 77 (Câu 76). “Tổng thể các yếu tố, các lợi thế về địa hình, lực lượng, bố trí trang thiết bị phòng không để tiến hành các hoạt động tác chiến phòng không, phù hợp với kế hoạch tác chiến của khu vực phòng thủ” – đó là nội dung của khái niệm nào sau đây?",
+      "o": [
+        "Địa bàn phòng không nhân dân.",
+        "Thế trận phòng không nhân dân.",
+        "Lực lượng phòng không nhân dân.",
+        "Hoạt động phòng không nhân dân."
+      ],
+      "a": 1,
+      "e": "Định nghĩa Thế trận phòng không nhân dân."
+    },
+    {
+      "q": "Câu 78 (Câu 77). Điền cụm từ thích hợp vào chỗ trống (....) trong khái niệm sau đây: “........... là các huyện, quận, thành phố, thị xã thuộc tỉnh hoặc những vị trí trọng yếu nằm trong hệ thống phòng thủ của cấp tỉnh và quân khu”.",
+      "o": [
+        "Địa bàn phòng không nhân dân.",
+        "Thế trận phòng không nhân dân.",
+        "Lực lượng phòng không nhân dân.",
+        "Hoạt động phòng không nhân dân."
+      ],
+      "a": 0,
+      "e": "Định nghĩa Địa bàn phòng không nhân dân."
+    },
+    {
+      "q": "Câu 79 (Câu 78). Nội dung nào sau đây không phản ánh đúng chức năng của hoạt động phòng không nhân dân?",
+      "o": [
+        "Bảo vệ tài sản của Nhà nước, tính mạng và tài sản của nhân dân.",
+        "Góp phần bảo vệ độc lập, chủ quyền và toàn vẹn lãnh thổ của Tổ quốc.",
+        "Là một bộ phận của thế trận quốc phòng toàn dân trên mặt trận đối không.",
+        "Khắc phục hậu quả các hành động xâm nhập, tiến công đường không của địch."
+      ],
+      "a": 3,
+      "e": "Khắc phục hậu quả là nhiệm vụ cụ thể trong thời chiến, không phải chức năng khái quát."
+    },
+    {
+      "q": "Câu 80 (Câu 79). Nội dung nào sau đây không phản ánh đúng về nguyên tắc tổ chức, hoạt động phòng không nhân dân?",
+      "o": [
+        "Do hệ thống chính trị, toàn dân và lực lượng vũ trang thực hiện.",
+        "Được tổ chức và điều hành tập trung thống nhất từ trung ương đến địa phương.",
+        "Đặt dưới sự lãnh đạo của Đảng; theo sự chỉ huy về phòng không của Bộ Công an.",
+        "Chuẩn bị từ thời bình và triển khai khi có biểu hiện, hành động xâm nhập của địch."
+      ],
+      "a": 2,
+      "e": "Hoạt động PKND đặt dưới sự lãnh đạo của Đảng, quản lý của Nhà nước và chỉ huy quân sự của Bộ Quốc phòng (không phải Bộ Công an)."
+    },
+    {
+      "q": "Câu 81 (Câu 80). Nội dung nào sau đây không phản ánh đúng hoạt động phòng không nhân dân trong thời bình?",
+      "o": [
+        "Xây dựng công trình phòng không nhân dân.",
+        "Tổ chức huấn luyện, diễn tập phòng không nhân dân.",
+        "Tổ chức trinh sát, quan sát và thông báo, báo động.",
+        "Tổ chức tuyên truyền, giáo dục về phòng không nhân dân."
+      ],
+      "a": 2,
+      "e": "Tổ chức trinh sát, quan sát, thông báo, báo động phòng không là hoạt động triển khai trong thời chiến."
+    },
+    {
+      "q": "Câu 82 (Câu 81). Trong thời chiến, việc sơ tán, phân tán đến khi tình hình ổn định được áp dụng đối với",
+      "o": [
+        "Các khu vực có nguy cơ kẻ địch tập trung lực lượng đánh phá.",
+        "Học sinh, sinh viên ở những vùng có nguy cơ địch tập trung bắn phá.",
+        "Lực lượng bám trụ ở những địa bàn trọng điểm về phòng không nhân dân.",
+        "Trẻ em, người già yếu, phụ nữ mang thai ở vùng trọng điểm phòng không."
+      ],
+      "a": 3,
+      "e": "Trẻ em, người già yếu, phụ nữ mang thai, người khuyết tật ở vùng trọng điểm được sơ tán đến khi tình hình ổn định."
+    },
+    {
+      "q": "Câu 83 (Câu 82). Trong thời chiến, việc sơ tán, phân tán tại chỗ được áp dụng đối với:",
+      "o": [
+        "Các khu vực có nguy cơ kẻ địch tập trung lực lượng đánh phá.",
+        "Học sinh, sinh viên ở những vùng có nguy cơ địch tập trung bắn phá.",
+        "Lực lượng bám trụ ở những địa bàn trọng điểm về phòng không nhân dân.",
+        "Trẻ em, người già yếu, phụ nữ mang thai ở vùng trọng điểm phòng không."
+      ],
+      "a": 2,
+      "e": "Lực lượng bám trụ chiến đấu, phục vụ chiến đấu và sản xuất tại địa bàn trọng điểm thực hiện sơ tán, phân tán tại chỗ."
+    },
+    {
+      "q": "Câu 84 (Câu 83). Nội dung nào sau đây không phản ánh đúng các hoạt động phòng không nhân dân trong thời chiến?",
+      "o": [
+        "Tổ chức sơ tán, phân tán.",
+        "Tổ chức khắc phục thiệt hại, hậu quả.",
+        "Tổ chức đánh địch tiến công đường không.",
+        "Lập Ban chỉ đạo phòng không nhân dân ở cấp xã, phường."
+      ],
+      "a": 3,
+      "e": "Lập Ban chỉ đạo PKND cấp xã, phường là nội dung về tổ chức lực lượng, không phải nhóm hoạt động tác chiến/phòng tránh."
+    },
+    {
+      "q": "Câu 85 (Câu 84). Nội dung nào sau đây không phản ánh đúng trách nhiệm của học sinh trong việc thực hiện phòng không nhân dân?",
+      "o": [
+        "Học tập đầy đủ chương trình, kế hoạch giáo dục ở trường phổ thông.",
+        "Tham gia xây dựng các công trình phòng không nhân dân: hầm, hào trú ẩn.",
+        "Mặc trang phục sáng màu, đội mũ vải,... để tránh máy bay địch phát hiện.",
+        "Sơ tán, phân tán đến nơi quy định để bảo đảm an toàn tuyệt đối về người."
+      ],
+      "a": 2,
+      "e": "Mặc trang phục sáng màu rất dễ bị trinh sát đường không phát hiện (phải ngụy trang, mặc trang phục tối màu/ngụy trang)."
+    },
+    {
+      "q": "Câu 86 (Câu 85). Phòng không nhân dân (PKND) chủ yếu do lực lượng nào tiến hành?",
+      "o": [
+        "Đông đảo quần chúng nhân dân",
+        "Quân đội nhân dân Việt Nam",
+        "Nhân dân trong khu vực trọng điểm",
+        "Lực lượng phòng không nhân dân"
+      ],
+      "a": 0,
+      "e": "PKND mang tính toàn dân sâu sắc, chủ yếu do đông đảo quần chúng nhân dân tiến hành với nòng cốt là lực lượng vũ trang địa phương."
+    },
+    {
+      "q": "Câu 87 (Câu 86). Phòng không nhân dân (PKND) phải được tiến hành như thế nào?",
+      "o": [
+        "Tổ chức khẩn trương, luyện tập, diễn tập ngay trong thời bình",
+        "Tổ chức, chuẩn bị chu đáo, luyện tập, diễn tập ngay trong thời bình",
+        "Chuẩn bị chu đáo, luyện tập, diễn tập thường xuyên trong thời chiến",
+        "Chuẩn bị tốt, thường xuyên luyện tập, diễn tập trong tháng thời bình"
+      ],
+      "a": 1,
+      "e": "PKND phải được tổ chức, chuẩn bị chu đáo, luyện tập và diễn tập ngay từ trong thời bình."
+    },
+    {
+      "q": "Câu 88 (Câu 87). Công tác phòng không nhân dân (PKND) lấy hoạt động nào là chính?",
+      "o": [
+        "Đánh trả quân địch ngay từ đầu để giảm bớt tổn thất",
+        "Đánh trả tốt, khắc phục hậu quả nhanh, giảm bớt tổn thất",
+        "Sơ tán, phòng tránh khắc phục hậu quả, giảm bớt tổn thất",
+        "Coi trọng công tác phòng ngừa, khắc phục hậu quả"
+      ],
+      "a": 3,
+      "e": "Công tác PKND lấy phòng ngừa, phòng tránh, sơ tán và khắc phục hậu quả là chính, kết hợp đánh trả."
+    },
+    {
+      "q": "Câu 89 (Câu 88). Một trong những mục đích của công tác phòng không nhân dân là:",
+      "o": [
+        "Bảo vệ mục tiêu trọng yếu về kinh tế của đất nước",
+        "Bảo vệ mục tiêu trọng yếu về quốc phòng của đất nước",
+        "Bảo vệ mục tiêu chiến lược về quân sự và kinh tế của đất nước",
+        "Bảo đảm an toàn cho nhân dân, bảo vệ mục tiêu trọng yếu của đất nước"
+      ],
+      "a": 3,
+      "e": "Mục đích của PKND là bảo đảm an toàn cho nhân dân và bảo vệ các mục tiêu trọng yếu của đất nước."
+    },
+    {
+      "q": "Câu 90 (Câu 89). Một trong những nội dung khái niệm về công tác phòng không nhân dân là:",
+      "o": [
+        "Tổng hợp các biện pháp và hoạt động của quần chúng nhân dân nhằm đối phó với cuộc tiến công bằng đường không của địch.",
+        "Dùng các biện pháp hiệu quả nhất của nhân dân nhằm đối phó với cuộc tiến công bằng quân sự của địch.",
+        "Tổng hợp các biện pháp và hoạt động quân sự nhằm đối phó với cuộc tiến công bằng đường không của địch.",
+        "Sử dụng các biện pháp và hoạt động của quân đội nhân dân nhằm đối phó với cuộc tiến công bằng máy bay của địch."
+      ],
+      "a": 0,
+      "e": "PKND là tổng hợp các biện pháp và hoạt động của quần chúng nhân dân nhằm đối phó với tiến công đường không của địch."
+    },
+    {
+      "q": "Câu 91 (Câu 90). Từ năm 1964-1972, đế quốc Mĩ tiến hành tiến công đường không Miền Bắc nước ta nhằm mục đích gì?",
+      "o": [
+        "Phá hoại và thủ tiêu chế độ XHCN ở Miền Bắc nước ta",
+        "Chia rẽ khối đoàn kết của nhân dân hai miền, làm mất đi sự chi viện của Miền Bắc cho Miền Nam",
+        "Phá hoại tiềm lực kinh tế, quốc phòng của ta, ngăn chặn sự chi viện của hậu phương cho tiền tuyến",
+        "Phá hoại tiềm lực kinh tế của ta, ngăn chặn sự chi viện của các nước XHCN cho Việt Nam"
+      ],
+      "a": 2,
+      "e": "Mĩ đánh phá miền Bắc nhằm phá hoại tiềm lực kinh tế, quốc phòng và ngăn chặn sự chi viện cho tiền tuyến miền Nam."
+    },
+    {
+      "q": "Câu 92 (Câu 91). Quy mô lớn nhất về tiến công đường không của Mĩ với Miền Bắc nước ta vào thời gian nào?",
+      "o": [
+        "Từ 5/8/1964 đến 30/8/1964",
+        "Từ 18/3/1974 đến 27/3/1975",
+        "Từ 4/3/1974 đến 3/4/1975",
+        "Từ 18/12/1972 đến 29/12/1972"
+      ],
+      "a": 3,
+      "e": "12 ngày đêm cuối năm 1972 (18/12 đến 29/12/1972) là cuộc tập kích đường không chiến lược quy mô lớn nhất bằng B-52 của Mĩ."
+    },
+    {
+      "q": "Câu 93 (Câu 92). Chủ trương biện pháp công tác phòng không trong thời kì chống Mĩ tiến hành với hình thức nào?",
+      "o": [
+        "Kiên quyết bảo vệ, chủ động tiến công",
+        "Chủ động sơ tán, phòng tránh; Kiên quyết đánh trả",
+        "Chủ động phòng ngừa, khắc phục hậu quả",
+        "Tập trung bảo toàn lực lượng, tạo thời cơ đánh trả tốt"
+      ],
+      "a": 1,
+      "e": "Phương châm chỉ đạo trong chống Mĩ: Chủ động sơ tán, phòng tránh; kiên quyết đánh trả."
+    },
+    {
+      "q": "Câu 94 (Câu 93). Một trong những nội dung chủ trương biện pháp công tác phòng không trong thời kì chống Mĩ là:",
+      "o": [
+        "Lực lượng phòng không phải chủ động đánh trả nhanh, kiên quyết và hiệu quả",
+        "Lực lượng quân đội phải chủ động đánh trả nhanh, kiên quyết và hiệu quả",
+        "Chủ động phòng tránh, đánh trả mang tính chủ động tích cực và kiên quyết",
+        "Chủ động tích cực và kiên quyết trong phòng tránh, đánh trả hiệu quả"
+      ],
+      "a": 2,
+      "e": "Chủ động phòng tránh, đồng thời đánh trả mang tính chủ động, tích cực và kiên quyết."
+    },
+    {
+      "q": "Câu 95 (Câu 94). Vì sao công tác phòng không phải bao gồm cả sơ tán, phòng tránh và sẵn sàng đánh trả?",
+      "o": [
+        "Để giữ gìn lực lượng ta càng đánh càng vững mạnh",
+        "Bảo vệ tài sản của nhân dân, sẵn sàng chi viện cho chiến trường",
+        "Phòng tránh, sơ tán để tạo điều kiện cho đánh trả có hiệu quả",
+        "Vừa chủ động đánh địch bảo toàn tiềm lực, vừa sơ tán phòng tránh để hạn chế tổn thất, giữ vững sản xuất, ổn định đời sống nhân dân"
+      ],
+      "a": 3,
+      "e": "Kết hợp chặt chẽ đánh trả và sơ tán phòng tránh giúp bảo toàn tiềm lực, giảm thiệt hại, giữ vững sản xuất và đời sống."
+    },
+    {
+      "q": "Câu 96 (Câu 95). Xu hướng phát triển hiện nay của vũ khí trang bị như thế nào?",
+      "o": [
+        "Tàng hình, tầm bắn ngắn nhưng có độ chính xác cao",
+        "Tàng hình, tầm bắn xa, độ chính xác cao, sức công phá mạnh",
+        "Tương đối hiện đại nhưng có độ chính xác tuyệt đối",
+        "Bố trí cố định để bảo đảm an toàn trước đối phương"
+      ],
+      "a": 1,
+      "e": "Vũ khí đường không hiện đại phát triển theo hướng tàng hình, tầm bắn xa, chính xác cao, sức công phá mạnh."
+    },
+    {
+      "q": "Câu 97 (Câu 96). Xu hướng phát triển hiện nay về nghệ thuật tác chiến?",
+      "o": [
+        "Có thể tiến công từ xa, ngoài phạm vi biên giới, vùng trời",
+        "Tiến công từ bên trong có sự chi viện từ biên giới, vùng trời",
+        "Tiến công từ biên giới trên bộ và vùng trời",
+        "Có thể tiến công đánh chiếm biên giới, vùng trời"
+      ],
+      "a": 0,
+      "e": "Tác chiến đường không hiện đại có thể tiến công từ xa, ngoài phạm vi biên giới, vùng trời quốc gia."
+    },
+    {
+      "q": "Câu 98 (Câu 97). Xu hướng phát triển hiện nay về nghệ thuật tác chiến?",
+      "o": [
+        "Tiến công vào vùng biển của một quốc gia",
+        "Có thể tiến công từ xa, ngoài vùng biển của quốc gia",
+        "Tiến công trực tiếp, chủ yếu trên vùng trời của quốc gia",
+        "Tiến công chủ yếu vào biển, đảo quốc gia"
+      ],
+      "a": 1,
+      "e": "Sử dụng vũ khí công nghệ cao tiến công từ xa, ngoài vùng biển của quốc gia đối phương."
+    },
+    {
+      "q": "Câu 99 (Câu 98). Xu hướng phát triển hiện nay về nghệ thuật tác chiến?",
+      "o": [
+        "Trực tiếp chiếm đất để áp đặt về chính trị",
+        "Không trực tiếp chiếm đất, không áp đặt về chính trị",
+        "Có thể trực tiếp chiếm đất để áp đặt về quân sự",
+        "Có thể không trực tiếp chiếm đất, nhưng áp đặt về chính trị"
+      ],
+      "a": 3,
+      "e": "Tiến công đường không hiện đại có thể không cần trực tiếp đưa quân chiếm đất nhưng vẫn gây sức ép áp đặt chính trị."
+    },
+    {
+      "q": "Câu 100 (Câu 99). Phương thức phổ biến tiến hành tiến công đường không hiện nay của địch như thế nào?",
+      "o": [
+        "Tiến công từ xa",
+        "Tiến công trực tiếp",
+        "Đánh gần",
+        "Đánh trực tiếp"
+      ],
+      "a": 0,
+      "e": "Tiến công từ xa bằng tên lửa hành trình, máy bay tàng hình, UAV là phương thức phổ biến."
+    },
+    {
+      "q": "Câu 101 (Câu 100). Nội dung nào không phải là thủ đoạn trong tiến công đường không của địch?",
+      "o": [
+        "Sử dụng tổng hợp các loại phương tiện vũ khí để tiến công",
+        "Vũ khí đánh từ nhiều hướng vào nhiều mục tiêu cùng một lúc",
+        "Đánh đêm, đánh ác liệt từng đợt lớn kết hợp đánh nhỏ liên tục",
+        "Đánh lẻ, dài ngày, chủ yếu diễn ra trên mặt đất"
+      ],
+      "a": 3,
+      "e": "Tiến công đường không hiện đại đánh ồ ạt, bất ngờ từ trên không/trên biển chứ không đánh lẻ trên mặt đất."
+    },
+    {
+      "q": "Câu 102 (Câu 101). Nội dung nào không phải là thủ đoạn trong tiến công đường không của địch?",
+      "o": [
+        "Trinh sát nắm chắc mục tiêu, nghi binh, tác chiến điện tử mạnh",
+        "Máy bay, vũ khí, phương tiện đột nhập ở độ cao thấp",
+        "Đánh đêm để tạo bất ngờ",
+        "Đánh lâu dài làm tê liệt sức chiến đấu của đối phương"
+      ],
+      "a": 3,
+      "e": "Địch thường đánh nhanh, bất ngờ, cường độ cao để tạo đột biến chiến lược chứ không kéo dài lê thê."
+    },
+    {
+      "q": "Câu 103 (Câu 102). Thủ đoạn kết hợp tiến hành tiến công đường không của địch là gì?",
+      "o": [
+        "Đánh mạnh từ bên trong kết hợp với răn đe quân sự bên ngoài",
+        "Kết hợp vừa đánh vừa đàm; vừa đánh vừa giữ đất",
+        "Kết hợp tiến công hỏa lực với các hoạt động lật đổ, khủng bố và phá hoại từ bên trong nước đối phương",
+        "Chống phá về chính trị là chủ yếu kết hợp răn đe quân sự"
+      ],
+      "a": 2,
+      "e": "Kết hợp tiến công hỏa lực đường không với bạo loạn lật đổ, khủng bố, phá hoại từ bên trong."
+    },
+    {
+      "q": "Câu 104 (Câu 103). Trong công tác phòng không nhân dân, lực lượng nào sau đây làm nòng cốt?",
+      "o": [
+        "Lực lượng phòng không của các địa phương",
+        "Lực lượng phòng không, không quân của các tỉnh, thành phố",
+        "Bộ đội phòng không, không quân của quân đội",
+        "Lực lượng phòng không, không quân của các xã, phường"
+      ],
+      "a": 2,
+      "e": "Bộ đội Phòng không – Không quân và lực lượng phòng không địa phương làm nòng cốt đánh địch."
+    },
+    {
+      "q": "Câu 105 (Câu 104). Công tác phòng không nhân dân là gì?",
+      "o": [
+        "Hoạt động quân sự nhằm tiêu diệt địch trên không.",
+        "Biện pháp tổ chức và xây dựng lực lượng nhằm bảo vệ đất nước trước các cuộc tấn công đường không của địch.",
+        "Hoạt động kinh tế nhằm củng cố quốc phòng.",
+        "Chỉ huy quân sự trong các chiến dịch trên không."
+      ],
+      "a": 1,
+      "e": "Công tác PKND là tổng thể biện pháp tổ chức, xây dựng lực lượng bảo vệ đất nước trước tiến công đường không."
+    },
+    {
+      "q": "Câu 106 (Câu 105). Yếu tố nào được coi là quan trọng nhất trong công tác phòng không nhân dân?",
+      "o": [
+        "Sự chủ động và sẵn sàng chiến đấu của lực lượng quân sự.",
+        "Ý thức tự giác và tổ chức của toàn dân.",
+        "Trang thiết bị vũ khí hiện đại.",
+        "Hỗ trợ quốc tế trong các tình huống chiến tranh."
+      ],
+      "a": 1,
+      "e": "Ý thức tự giác, tinh thần đoàn kết và tổ chức của toàn dân là yếu tố quyết định thắng lợi của PKND."
+    },
+    {
+      "q": "Câu 107 (Câu 106). Lực lượng nào chịu trách nhiệm chính trong việc tổ chức công tác phòng không nhân dân?",
+      "o": [
+        "Các cơ quan quân sự địa phương và lực lượng vũ trang.",
+        "Các tổ chức xã hội dân sự.",
+        "Các doanh nghiệp sản xuất quốc phòng.",
+        "Các tổ chức phi chính phủ quốc tế."
+      ],
+      "a": 0,
+      "e": "Cơ quan quân sự địa phương các cấp là cơ quan thường trực chịu trách nhiệm tham mưu, tổ chức thực hiện."
+    },
+    {
+      "q": "Câu 108 (Câu 107). Một trong những nội dung quan trọng nhất của công tác phòng không nhân dân là gì?",
+      "o": [
+        "Tổ chức sơ tán, phân tán dân cư và cơ sở vật chất quan trọng.",
+        "Tăng cường các hoạt động thương mại quốc tế.",
+        "Xây dựng các công trình giải trí phục vụ nhân dân.",
+        "Mở rộng hợp tác với các nước trong khu vực."
+      ],
+      "a": 0,
+      "e": "Tổ chức sơ tán, phân tán nhân dân và cơ sở vật chất trọng yếu để giảm thiểu thiệt hại."
+    },
+    {
+      "q": "Câu 109 (Câu 108). Tại sao cần tổ chức diễn tập phòng không nhân dân thường xuyên?",
+      "o": [
+        "Để tiêu hao nguồn lực của quốc gia.",
+        "Để kiểm tra khả năng phối hợp và sẵn sàng đối phó với các tình huống khẩn cấp.",
+        "Để xây dựng mối quan hệ với các nước láng giềng.",
+        "Để tuyên truyền các chính sách đối ngoại."
+      ],
+      "a": 1,
+      "e": "Diễn tập thường xuyên giúp nâng cao khả năng hiệp đồng, xử lý tình huống khẩn cấp cho lực lượng và nhân dân."
+    },
+    {
+      "q": "Câu 110 (Câu 109). Trong công tác phòng không nhân dân, việc bảo vệ các cơ sở kinh tế - xã hội trọng yếu được gọi là gì?",
+      "o": [
+        "Bảo vệ trọng điểm phòng không.",
+        "Phân tán lực lượng quân sự.",
+        "Tăng cường xây dựng cơ sở hạ tầng.",
+        "Hỗ trợ quân sự quốc tế."
+      ],
+      "a": 0,
+      "e": "Việc bảo vệ các mục tiêu, cơ sở kinh tế - xã hội trọng yếu được gọi là bảo vệ trọng điểm phòng không."
+    },
+    {
+      "q": "Câu 111 (Câu 110). Cơ sở pháp lý nào là nền tảng quan trọng nhất để thực hiện công tác phòng không nhân dân tại Việt Nam?",
+      "o": [
+        "Luật Quốc phòng và các văn bản liên quan.",
+        "Các điều ước quốc tế về không gian mạng.",
+        "Luật Kinh tế và Thương mại.",
+        "Hiến chương Liên Hợp Quốc."
+      ],
+      "a": 0,
+      "e": "Luật Quốc phòng, Luật Phòng không nhân dân và các nghị định hướng dẫn là nền tảng pháp lý cao nhất."
+    },
+    {
+      "q": "Câu 112 (Câu 111). Trong chiến tranh hiện đại, phương tiện tấn công đường không của đối phương thường là gì?",
+      "o": [
+        "Máy bay chiến đấu, tên lửa hành trình, máy bay không người lái.",
+        "Tàu chiến và pháo binh.",
+        "Xe tăng và bộ binh cơ giới.",
+        "Các loại vũ khí sinh học và hóa học."
+      ],
+      "a": 0,
+      "e": "Phương tiện tiến công đường không hiện đại gồm máy bay chiến đấu, tên lửa hành trình và máy bay không người lái (UAV)."
+    },
+    {
+      "q": "Câu 113 (Câu 112). Biện pháp nào dưới đây không thuộc công tác phòng không nhân dân?",
+      "o": [
+        "Huy động lực lượng toàn dân để xây dựng hệ thống hầm trú ẩn.",
+        "Tăng cường các biện pháp bảo vệ thông tin mạng.",
+        "Chỉ tập trung phát triển kinh tế mà không quan tâm đến an ninh quốc phòng.",
+        "Di chuyển các cơ sở trọng yếu ra khỏi khu vực có nguy cơ bị tấn công."
+      ],
+      "a": 2,
+      "e": "Phải kết hợp chặt chẽ phát triển kinh tế - xã hội với tăng cường củng cố quốc phòng, an ninh."
+    }
+  ],
+  "tf": [
+    {
+      "title": "Câu 1. Phòng, chống tệ nạn xã hội và tội phạm sử dụng công nghệ cao",
+      "items": [
+        {
+          "t": "a) Tệ nạn xã hội là hiện tượng xã hội tiêu cực, vi phạm đạo đức, pháp luật, gây nguy hiểm cho cá nhân và cộng đồng.",
+          "a": true
+        },
+        {
+          "t": "b) Tội phạm sử dụng công nghệ cao chỉ vi phạm pháp luật dân sự, không bị truy cứu trách nhiệm hình sự.",
+          "a": false
+        },
+        {
+          "t": "c) Hành vi sản xuất, mua bán, trao đổi phần mềm nhằm mục đích trái pháp luật có thể bị phạt tiền, cải tạo không giam giữ hoặc phạt tù.",
+          "a": true
+        },
+        {
+          "t": "d) Học sinh cần sử dụng mật khẩu mạnh, tránh đường link lạ và tích cực tuyên truyền phòng chống tệ nạn xã hội.",
+          "a": true
+        }
+      ]
+    },
+    {
+      "title": "Câu 2. Bảo vệ môi trường, an ninh môi trường và ứng phó biến đổi khí hậu",
+      "items": [
+        {
+          "t": "a) Bảo vệ môi trường là trách nhiệm của mọi cơ quan, tổ chức, cộng đồng dân cư và cá nhân theo Luật Bảo vệ Môi trường 2020.",
+          "a": true
+        },
+        {
+          "t": "b) Biến đổi khí hậu giúp làm giảm tần suất các hiện tượng thời tiết cực đoan trên Trái Đất.",
+          "a": false
+        },
+        {
+          "t": "c) Hành vi xả nước thải, khí thải chưa qua xử lý đạt quy chuẩn kỹ thuật ra môi trường là hành vi vi phạm pháp luật.",
+          "a": true
+        },
+        {
+          "t": "d) Vứt pin đã qua sử dụng lẫn vào rác thải sinh hoạt không gây ảnh hưởng đến đất và nguồn nước.",
+          "a": false
+        }
+      ]
+    },
+    {
+      "title": "Câu 3. Tổ chức và hoạt động Phòng không nhân dân (PKND)",
+      "items": [
+        {
+          "t": "a) Phòng không nhân dân do toàn dân thực hiện, trong đó bộ đội địa phương và dân quân tự vệ giữ vai trò nòng cốt.",
+          "a": true
+        },
+        {
+          "t": "b) Trong thời bình, Ban Chỉ đạo phòng không nhân dân được thành lập ở cả cấp xã, phường và thôn.",
+          "a": false
+        },
+        {
+          "t": "c) Công tác phòng không nhân dân lấy phòng ngừa, sơ tán, phòng tránh và khắc phục hậu quả là chính, kết hợp kiên quyết đánh trả.",
+          "a": true
+        },
+        {
+          "t": "d) Khi có báo động phòng không, học sinh nên mặc trang phục sáng màu để lực lượng cứu hộ dễ quan sát.",
+          "a": false
+        }
+      ]
+    }
+  ],
+  "essays": [
+    {
+      "title": "Chuyên đề 1: Phòng, chống tệ nạn xã hội & Tội phạm sử dụng công nghệ cao",
+      "points": [
+        "Tệ nạn xã hội (ma túy, cờ bạc, mại dâm, mê tín dị đoan) là hiện tượng xã hội tiêu cực, lệch chuẩn mực đạo đức và vi phạm pháp luật, gây suy thoái đạo đức, rối loạn trật tự và phát sinh tội phạm.",
+        "Tội phạm sử dụng công nghệ cao lợi dụng mạng Internet, thiết bị số (giả mạo email/tin nhắn, phát tán mã độc, lừa đảo tài chính, đánh bạc online) xâm phạm an ninh mạng và tài sản công dân — bị xử lý nghiêm theo Bộ luật Hình sự.",
+        "Trách nhiệm học sinh: Nâng cao nhận thức pháp luật, bảo mật tài khoản cá nhân, kiên quyết nói không với tệ nạn và tích cực tố giác vi phạm."
+      ]
+    },
+    {
+      "title": "Chuyên đề 2: An ninh môi trường & Trách nhiệm bảo vệ môi trường",
+      "points": [
+        "Môi trường gồm các yếu tố vật chất tự nhiên và nhân tạo bao quanh con người; an ninh môi trường là sự cân bằng các yếu tố cấu thành môi trường bảo đảm điều kiện sống và phát triển bền vững.",
+        "Tác nhân gây mất an ninh môi trường: Biến đổi khí hậu (nước biển dâng, thời tiết cực đoan), xả thải công nghiệp/sinh hoạt chưa xử lý, lạm dụng hóa chất nông nghiệp, khai thác cát và phá rừng trái phép.",
+        "Giải pháp & trách nhiệm: Tuân thủ Luật Bảo vệ Môi trường 2020, phân loại rác, tái chế nhựa, thu gom pin cũ đúng nơi quy định, trồng cây xanh và báo cơ quan chức năng khi phát hiện xả thải trái phép."
+      ]
+    },
+    {
+      "title": "Chuyên đề 3: Công tác Phòng không nhân dân (PKND) trong tình hình mới",
+      "points": [
+        "Khái niệm & lực lượng: PKND là tổng thể hoạt động và biện pháp phòng không do toàn dân tiến hành (nòng cốt là bộ đội địa phương và dân quân tự vệ; bộ đội Phòng không – Không quân làm nòng cốt đánh địch).",
+        "Xu hướng tiến công đường không hiện đại: Vũ khí tàng hình, tầm xa, độ chính xác cao, sức công phá mạnh (tên lửa hành trình, UAV); tiến công từ xa, kết hợp tác chiến điện tử và phá hoại từ bên trong.",
+        "Hoạt động thời bình & thời chiến: Thời bình chuẩn bị chu đáo, xây dựng công trình, tuyên truyền, huấn luyện diễn tập; Thời chiến tổ chức trinh sát báo động, sơ tán phân tán (sơ tán ổn định cho trẻ em, người già, phụ nữ mang thai; sơ tán tại chỗ cho lực lượng bám trụ), ngụy trang, đánh trả và khắc phục hậu quả."
+      ]
+    }
+  ],
+  "flashcards": [
+    [
+      "Lực lượng nòng cốt của PKND",
+      "Bộ đội địa phương và dân quân tự vệ."
+    ],
+    [
+      "Phương châm PKND thời kì chống Mĩ",
+      "Chủ động sơ tán, phòng tránh; kiên quyết đánh trả."
+    ],
+    [
+      "Cuộc tập kích đường không lớn nhất của Mĩ",
+      "12 ngày đêm: từ 18/12/1972 đến 29/12/1972."
+    ],
+    [
+      "Sơ tán đến khi tình hình ổn định áp dụng cho",
+      "Trẻ em, người già yếu, phụ nữ mang thai ở vùng trọng điểm."
+    ],
+    [
+      "Sơ tán tại chỗ áp dụng cho",
+      "Lực lượng bám trụ ở địa bàn trọng điểm phòng không."
+    ],
+    [
+      "Mức phạt tiền cao nhất với cá nhân xả thải nghiêm trọng",
+      "Lên đến 5 tỷ đồng."
+    ],
+    [
+      "Nguyên nhân chính gây mưa axit",
+      "Khí thải chứa lưu huỳnh (SO₂) và nitơ (NOₓ) từ công nghiệp, giao thông."
+    ],
+    [
+      "Số chương quy định hình phạt tội phạm trong BLHS 2015",
+      "14 chương."
+    ]
+  ]
+}
 };
 
 const st = {
-  tab: { phys: 'mcq', hist: 'mcq', tech: 'mcq' },
-  idx: { phys: 0, hist: 0, tech: 0 },
-  ans: { phys: {}, hist: {}, tech: {} },
-  tf: { phys: {}, hist: {}, tech: {} },
-  fIdx: { phys: 0, hist: 0, tech: 0 },
+  tab: { phys: 'mcq', hist: 'mcq', tech: 'mcq', qpan: 'mcq' },
+  idx: { phys: 0, hist: 0, tech: 0, qpan: 0 },
+  ans: { phys: {}, hist: {}, tech: {}, qpan: {} },
+  tf: { phys: {}, hist: {}, tech: {}, qpan: {} },
+  fIdx: { phys: 0, hist: 0, tech: 0, qpan: 0 },
   flipped: false,
   qFilter: '',
-  // Subject-specific interactive lab states
+  logFilter: 'all',
   physMode: 'wave',
   physFreq: 1.2,
   physAmp: 46,
   histEra: 0,
   histRegion: 'indochina',
   techProc: 'lathe',
-  techRpm: 65
+  techRpm: 65,
+  qpanTopic: 'pknd',
+  qpanSweep: 1.4
 };
 
 const ACCENTS = {
-  home: { main: '#f43f5e', glow: 'rgba(244,63,94,.22)', bg: '' },
-  phys: { main: '#f43f5e', glow: 'rgba(244,63,94,.26)', bg: 'show bg-phys' },
-  hist: { main: '#f59e0b', glow: 'rgba(245,158,11,.26)', bg: 'show bg-hist' },
-  tech: { main: '#06b6d4', glow: 'rgba(6,182,212,.26)', bg: 'show bg-tech' },
-  admin: { main: '#a855f7', glow: 'rgba(168,85,247,.24)', bg: '' }
+  home: { main: '#f43f5e', glow: 'rgba(244,63,94,.24)', bg: '' },
+  phys: { main: '#f43f5e', glow: 'rgba(244,63,94,.28)', bg: 'show bg-phys' },
+  hist: { main: '#f59e0b', glow: 'rgba(245,158,11,.28)', bg: 'show bg-hist' },
+  tech: { main: '#06b6d4', glow: 'rgba(6,182,212,.28)', bg: 'show bg-tech' },
+  qpan: { main: '#10b981', glow: 'rgba(16,185,129,.28)', bg: 'show bg-qpan' },
+  admin: { main: '#a855f7', glow: 'rgba(168,85,247,.26)', bg: '' }
 };
 
 function goSub(sub, immediate = false) {
-  const mount = () => {
+  const mount = async () => {
     stopActiveCanvas();
     curSub = sub;
     st.qFilter = '';
+    confirmResetAll = false;
     const cfg = ACCENTS[sub] || ACCENTS.home;
     document.documentElement.style.setProperty('--accent', cfg.main);
     document.documentElement.style.setProperty('--accent-glow', cfg.glow);
     document.getElementById('theme-backdrop').className = 'theme-backdrop ' + cfg.bg;
 
-    ['home', 'phys', 'hist', 'tech', 'admin'].forEach(k => {
+    ['home', 'phys', 'hist', 'tech', 'qpan', 'admin'].forEach(k => {
       const b = document.getElementById('nav-' + k);
       if (b) b.classList.toggle('active', k === sub);
     });
 
     const main = document.getElementById('app-main');
     if (sub === 'home') renderHome(main);
-    else if (sub === 'admin') renderAdmin(main);
-    else renderSub(main, sub);
+    else if (sub === 'admin') {
+      await syncLogsFromAllStores();
+      renderAdmin(main);
+    } else renderSub(main, sub);
     scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -1538,18 +3329,84 @@ function goSub(sub, immediate = false) {
   }
 }
 
-// ==================== HOME PORTAL HUB ====================
+function bindCardTilt() {
+  document.querySelectorAll('.sub-card').forEach(card => {
+    card.onmousemove = e => {
+      const r = card.getBoundingClientRect();
+      const x = e.clientX - r.left;
+      const y = e.clientY - r.top;
+      const rx = ((y / r.height) - 0.5) * -7;
+      const ry = ((x / r.width) - 0.5) * 7;
+      card.style.setProperty('--mx', x + 'px');
+      card.style.setProperty('--my', y + 'px');
+      card.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-4px)`;
+    };
+    card.onmouseleave = () => {
+      card.style.transform = '';
+    };
+  });
+}
+
+function animateCounters() {
+  document.querySelectorAll('[data-count]').forEach(el => {
+    const target = Number(el.dataset.count) || 0;
+    const dur = 520;
+    const start = performance.now();
+    function step(now) {
+      const p = Math.min(1, (now - start) / dur);
+      const ease = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.round(target * ease);
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  });
+}
+
+function resetAllSubjects() {
+  if (!confirmResetAll) {
+    confirmResetAll = true;
+    toast('Bấm lại nút "Làm lại tất cả" để xác nhận xóa toàn bộ bài làm 4 môn');
+    renderHome(document.getElementById('app-main'));
+    return;
+  }
+  confirmResetAll = false;
+  ['phys', 'hist', 'tech', 'qpan'].forEach(s => {
+    st.ans[s] = {};
+    st.tf[s] = {};
+    st.idx[s] = 0;
+    st.fIdx[s] = 0;
+  });
+  st.flipped = false;
+  triggerVeil();
+  toast('Đã đặt lại toàn bộ bài làm của cả 4 môn!');
+  renderHome(document.getElementById('app-main'));
+}
+
+function resetWholeSubject(sub) {
+  st.ans[sub] = {};
+  st.tf[sub] = {};
+  st.idx[sub] = 0;
+  st.fIdx[sub] = 0;
+  st.flipped = false;
+  triggerVeil();
+  toast('Đã làm lại toàn bộ môn ' + SUBJECT_DATA[sub].name);
+  renderSub(document.getElementById('app-main'), sub);
+}
+
+// ==================== HOME PORTAL HUB (4 SUBJECTS) ====================
 function renderHome(el) {
-  const logs = JSON.parse(localStorage.getItem('11a5_student_logs') || '[]');
+  const logs = getLogsSync();
   const p = Object.keys(st.ans.phys).length;
   const h = Object.keys(st.ans.hist).length;
   const t = Object.keys(st.ans.tech).length;
+  const q = Object.keys(st.ans.qpan).length;
+  const totalDone = ['phys', 'hist', 'tech', 'qpan'].reduce((sum, s) => sum + Object.keys(st.ans[s]).length + Object.keys(st.tf[s]).length, 0);
   const tel = getTelemetry();
 
   el.innerHTML = `
     <div class="anim-in">
       <div class="panel stagger-1" style="position:relative;overflow:hidden">
-        <canvas id="home-canvas" style="position:absolute;inset:0;width:100%;height:100%;opacity:.42;pointer-events:none"></canvas>
+        <canvas id="home-canvas" style="position:absolute;inset:0;width:100%;height:100%;opacity:.45;pointer-events:none"></canvas>
         <div style="position:relative;z-index:2;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:18px">
           <div style="max-width:640px">
             <div style="font-size:11px;font-weight:800;letter-spacing:.12em;color:#fbbf24">HỆ THỐNG ÔN TẬP HKI · LỚP 11A5</div>
@@ -1557,92 +3414,123 @@ function renderHome(el) {
               Chào <span class="sunset-link">${user.name}</span> · Kho ôn tập lớp 11A5
             </h1>
             <p style="font-size:13px;color:var(--muted)">
-              Mỗi môn học được thiết kế thành một không gian mô phỏng riêng biệt với đầy đủ <strong>186 câu trắc nghiệm</strong>, <strong>154 mệnh đề Đúng/Sai</strong>, <strong>11 chuyên đề tự luận</strong> và Flashcards.
+              Tích hợp 4 phòng mô phỏng chuyên biệt: <strong>Vật lí 11</strong>, <strong>Lịch sử 11</strong>, <strong>Công nghệ 11</strong> và <strong>GDQP &amp; AN 11</strong> với <strong>299 câu trắc nghiệm</strong>, <strong>166 ý Đúng/Sai</strong> &amp; <strong>14 chuyên đề</strong>.
             </p>
+            ${totalDone > 0 ? `
+              <div style="margin-top:12px">
+                <button class="btn-retry" onclick="resetAllSubjects()">
+                  <svg class="ico" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                  <span>${confirmResetAll ? 'Xác nhận làm lại tất cả 4 môn?' : `Làm lại tất cả bài (Đã làm ${totalDone} ý)`}</span>
+                </button>
+              </div>
+            ` : ''}
           </div>
           <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;min-width:260px">
-            <div style="background:rgba(10,10,16,.75);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center">
-              <strong style="font-size:22px;color:#fb7185;display:block">186</strong>
+            <div style="background:rgba(10,10,16,.78);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center">
+              <strong data-count="299" style="font-size:22px;color:#fb7185;display:block">299</strong>
               <span style="font-size:11px;color:var(--muted)">Trắc nghiệm</span>
             </div>
-            <div style="background:rgba(10,10,16,.75);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center">
-              <strong style="font-size:22px;color:#fbbf24;display:block">154</strong>
+            <div style="background:rgba(10,10,16,.78);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center">
+              <strong data-count="166" style="font-size:22px;color:#fbbf24;display:block">166</strong>
               <span style="font-size:11px;color:var(--muted)">Ý Đúng/Sai</span>
             </div>
-            <div style="background:rgba(10,10,16,.75);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center">
-              <strong style="font-size:22px;color:#22d3ee;display:block">11</strong>
+            <div style="background:rgba(10,10,16,.78);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center">
+              <strong data-count="14" style="font-size:22px;color:#34d399;display:block">14</strong>
               <span style="font-size:11px;color:var(--muted)">Chuyên đề TL</span>
             </div>
           </div>
         </div>
       </div>
 
-      <div class="grid-3">
+      <div class="grid-4">
         <!-- VẬT LÍ 11 -->
-        <div class="sub-card stagger-2" style="border-color:rgba(244,63,94,.28)">
+        <div class="sub-card stagger-1" style="border-color:rgba(244,63,94,.28)">
           <div>
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
               <div class="icon-box" style="background:rgba(244,63,94,.14);color:#fb7185">
                 <svg class="ico ico-lg" viewBox="0 0 24 24"><path d="M2 12c2.5-6 5.5-6 8 0s5.5 6 8 0 4-3 4 0"/></svg>
               </div>
-              <span style="font-size:11px;font-weight:800;color:#fda4af;background:rgba(244,63,94,.16);padding:4px 10px;border-radius:99px">76 MCQ · 17 Đ/S</span>
+              <span style="font-size:11px;font-weight:800;color:#fda4af;background:rgba(244,63,94,.16);padding:4px 9px;border-radius:99px">76 MCQ · 17 Đ/S</span>
             </div>
-            <div style="font-size:10px;font-weight:800;letter-spacing:.1em;color:#fb7185">OSCILLOSCOPE & WAVE LAB</div>
-            <h2 style="font-size:20px;font-weight:800;margin-top:2px">Vật lí 11</h2>
-            <p style="font-size:12px;color:var(--muted);margin-top:6px">Mô phỏng vòng tròn lượng giác – sóng điều hòa, sóng dừng trực tiếp kèm trọn bộ đề cương HKI.</p>
+            <div style="font-size:10px;font-weight:800;letter-spacing:.1em;color:#fb7185">OSCILLOSCOPE LAB</div>
+            <h2 style="font-size:19px;font-weight:800;margin-top:2px">Vật lí 11</h2>
+            <p style="font-size:12px;color:var(--muted);margin-top:6px">Dao động điều hòa, Con lắc, Sóng cơ, Sóng điện từ, Giao thoa &amp; Sóng dừng.</p>
             <div style="margin-top:14px;font-size:11px;color:var(--muted);display:flex;justify-content:space-between">
-              <span>Tiến độ</span><strong style="color:#fda4af">${p}/76 câu</strong>
+              <span>Tiến độ</span><strong style="color:#fda4af">${p}/76</strong>
             </div>
             <div class="prog-bar"><i style="width:${Math.round(p/76*100)}%"></i></div>
           </div>
           <button class="btn-solid" style="background:#e11d48" onclick="goSub('phys')">
-            <span>VÀO PHÒNG THÍ NGHIỆM VẬT LÍ</span>
+            <span>VÀO VẬT LÍ 11</span>
             <svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
           </button>
         </div>
 
         <!-- LỊCH SỬ 11 -->
-        <div class="sub-card stagger-3" style="border-color:rgba(245,158,11,.28)">
+        <div class="sub-card stagger-2" style="border-color:rgba(245,158,11,.28)">
           <div>
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
               <div class="icon-box" style="background:rgba(245,158,11,.14);color:#fbbf24">
                 <svg class="ico ico-lg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
               </div>
-              <span style="font-size:11px;font-weight:800;color:#fcd34d;background:rgba(245,158,11,.16);padding:4px 10px;border-radius:99px">40 MCQ · 6 Đ/S</span>
+              <span style="font-size:11px;font-weight:800;color:#fcd34d;background:rgba(245,158,11,.16);padding:4px 9px;border-radius:99px">40 MCQ · 6 Đ/S</span>
             </div>
-            <div style="font-size:10px;font-weight:800;letter-spacing:.1em;color:#fbbf24">ARCHIVAL CHRONICLE & ATLAS</div>
-            <h2 style="font-size:20px;font-weight:800;margin-top:2px">Lịch sử 11</h2>
-            <p style="font-size:12px;color:var(--muted);margin-top:6px">Dòng thời gian tương tác 1917–nay & bản đồ thuộc địa Đông Nam Á kèm tư liệu Đúng/Sai.</p>
+            <div style="font-size:10px;font-weight:800;letter-spacing:.1em;color:#fbbf24">CHRONICLE ATLAS</div>
+            <h2 style="font-size:19px;font-weight:800;margin-top:2px">Lịch sử 11</h2>
+            <p style="font-size:12px;color:var(--muted);margin-top:6px">CM tháng Mười Nga, Liên Xô, CNXH từ 1991 đến nay &amp; Thuộc địa Đông Nam Á.</p>
             <div style="margin-top:14px;font-size:11px;color:var(--muted);display:flex;justify-content:space-between">
-              <span>Tiến độ</span><strong style="color:#fcd34d">${h}/40 câu</strong>
+              <span>Tiến độ</span><strong style="color:#fcd34d">${h}/40</strong>
             </div>
             <div class="prog-bar"><i style="width:${Math.round(h/40*100)}%"></i></div>
           </div>
           <button class="btn-solid" style="background:#d97706" onclick="goSub('hist')">
-            <span>VÀO BIÊN NIÊN SỬ 11</span>
+            <span>VÀO LỊCH SỬ 11</span>
             <svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
           </button>
         </div>
 
         <!-- CÔNG NGHỆ 11 -->
-        <div class="sub-card stagger-4" style="border-color:rgba(6,182,212,.28)">
+        <div class="sub-card stagger-3" style="border-color:rgba(6,182,212,.28)">
           <div>
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
               <div class="icon-box" style="background:rgba(6,182,212,.14);color:#22d3ee">
-                <svg class="ico ico-lg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                <svg class="ico ico-lg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
               </div>
-              <span style="font-size:11px;font-weight:800;color:#67e8f9;background:rgba(6,182,212,.16);padding:4px 10px;border-radius:99px">70 MCQ · 7 Đ/S</span>
+              <span style="font-size:11px;font-weight:800;color:#67e8f9;background:rgba(6,182,212,.16);padding:4px 9px;border-radius:99px">70 MCQ · 7 Đ/S</span>
             </div>
-            <div style="font-size:10px;font-weight:800;letter-spacing:.1em;color:#22d3ee">CAD BLUEPRINT & CNC LAB</div>
-            <h2 style="font-size:20px;font-weight:800;margin-top:2px">Công nghệ 11</h2>
-            <p style="font-size:12px;color:var(--muted);margin-top:6px">Mô phỏng gia công Tiện – Phay – Khoan – Đúc trên bản vẽ CAD kèm trọn bộ câu hỏi cơ khí.</p>
+            <div style="font-size:10px;font-weight:800;letter-spacing:.1em;color:#22d3ee">CAD &amp; CNC WORKSHOP</div>
+            <h2 style="font-size:19px;font-weight:800;margin-top:2px">Công nghệ 11</h2>
+            <p style="font-size:12px;color:var(--muted);margin-top:6px">Cơ khí chế tạo, Vật liệu kim loại, Phi kim, Vật liệu mới &amp; Quy trình gia công.</p>
             <div style="margin-top:14px;font-size:11px;color:var(--muted);display:flex;justify-content:space-between">
-              <span>Tiến độ</span><strong style="color:#67e8f9">${t}/70 câu</strong>
+              <span>Tiến độ</span><strong style="color:#67e8f9">${t}/70</strong>
             </div>
             <div class="prog-bar"><i style="width:${Math.round(t/70*100)}%"></i></div>
           </div>
           <button class="btn-solid" style="background:#0891b2" onclick="goSub('tech')">
-            <span>VÀO XƯỞNG CƠ KHÍ CAD</span>
+            <span>VÀO CÔNG NGHỆ 11</span>
+            <svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+          </button>
+        </div>
+
+        <!-- GDQP & AN 11 -->
+        <div class="sub-card stagger-4" style="border-color:rgba(16,185,129,.3)">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+              <div class="icon-box" style="background:rgba(16,185,129,.14);color:#34d399">
+                <svg class="ico ico-lg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><line x1="12" y1="3" x2="12" y2="12"/></svg>
+              </div>
+              <span style="font-size:11px;font-weight:800;color:#6ee7b7;background:rgba(16,185,129,.16);padding:4px 9px;border-radius:99px">113 MCQ · 3 Đ/S</span>
+            </div>
+            <div style="font-size:10px;font-weight:800;letter-spacing:.1em;color:#34d399">AIR-DEFENSE RADAR LAB</div>
+            <h2 style="font-size:19px;font-weight:800;margin-top:2px">GDQP &amp; AN 11</h2>
+            <p style="font-size:12px;color:var(--muted);margin-top:6px">Phòng chống tệ nạn XH &amp; tội phạm CNC, An ninh môi trường &amp; Phòng không nhân dân.</p>
+            <div style="margin-top:14px;font-size:11px;color:var(--muted);display:flex;justify-content:space-between">
+              <span>Tiến độ</span><strong style="color:#6ee7b7">${q}/113</strong>
+            </div>
+            <div class="prog-bar"><i style="width:${Math.round(q/113*100)}%"></i></div>
+          </div>
+          <button class="btn-solid" style="background:#059669" onclick="goSub('qpan')">
+            <span>VÀO GDQP &amp; AN 11</span>
             <svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
           </button>
         </div>
@@ -1651,17 +3539,17 @@ function renderHome(el) {
       <div class="panel stagger-4" style="margin-top:16px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px">
         <div style="font-size:12px;color:var(--muted)">
           <strong style="color:#fff">Trạng thái phiên (${user.tag}):</strong>
-          ${user.role === 'student'
-            ? `Đã lưu thiết bị <strong>${tel.device} (${tel.os} · ${tel.browser})</strong> vào nhật ký lớp 11A5.`
-            : `Hệ thống đang lưu <strong>${logs.length}</strong> lượt đăng nhập thiết bị của học sinh.`}
+          Đã ghi nhận thiết bị <strong>${tel.device} (${tel.os} · ${tel.browser})</strong> vào bộ nhớ đa lớp lớp 11A5.
         </div>
         ${(user.role === 'teacher' || user.role === 'dev')
-          ? `<button class="btn-key" onclick="goSub('admin')">Mở Nhật ký Thiết bị Học sinh (${logs.length})</button>`
+          ? `<button class="btn-key" onclick="goSub('admin')">Mở Nhật ký Thiết bị &amp; Cấu hình (${logs.length})</button>`
           : ''}
       </div>
     </div>
   `;
   startHomeCanvas();
+  bindCardTilt();
+  animateCounters();
 }
 
 function startHomeCanvas() {
@@ -1674,14 +3562,14 @@ function startHomeCanvas() {
     const w = c.width = c.offsetWidth;
     const h = c.height = c.offsetHeight;
     ctx.clearRect(0, 0, w, h);
-    t += 0.015;
-    const colors = ['#f43f5e', '#f59e0b', '#06b6d4'];
-    for (let i = 0; i < 3; i++) {
+    t += 0.016;
+    const colors = ['#f43f5e', '#f59e0b', '#06b6d4', '#10b981'];
+    for (let i = 0; i < 4; i++) {
       ctx.beginPath();
       ctx.strokeStyle = colors[i];
       ctx.lineWidth = 1.4;
       for (let x = 0; x <= w; x += 8) {
-        const y = h * 0.5 + Math.sin(x * 0.012 + t + i * 2.1) * (18 + i * 6);
+        const y = h * 0.5 + Math.sin(x * 0.012 + t + i * 1.6) * (16 + i * 5);
         if (x === 0) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
       }
@@ -1696,9 +3584,10 @@ function startHomeCanvas() {
 function renderSub(el, sub) {
   const d = SUBJECT_DATA[sub];
   const tab = st.tab[sub];
+  const subDone = Object.keys(st.ans[sub]).length + Object.keys(st.tf[sub]).length;
+
   el.innerHTML = `
     <div class="anim-in">
-      <!-- Subject Thematic Banner + Live Interactive Topic Studio -->
       <div class="panel theme-${sub} stagger-1">
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px">
           <div>
@@ -1706,27 +3595,33 @@ function renderSub(el, sub) {
             <h1 style="font-size:26px;font-weight:900;margin:4px 0">${d.name} — Không Gian Ôn Tập Chuyên Biệt</h1>
             <p style="font-size:13px;color:var(--muted)">${d.desc}</p>
           </div>
-          <div class="ws-tabs" style="margin-top:0">
-            <button class="ws-tab ${tab==='mcq'?'active':''}" onclick="setTab('${sub}','mcq')">
-              <svg class="ico" viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-              <span>Trắc nghiệm (${d.mcqs.length})</span>
-            </button>
-            <button class="ws-tab ${tab==='tf'?'active':''}" onclick="setTab('${sub}','tf')">
-              <svg class="ico" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-              <span>Đúng / Sai (${d.tf.length})</span>
-            </button>
-            <button class="ws-tab ${tab==='essay'?'active':''}" onclick="setTab('${sub}','essay')">
-              <svg class="ico" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-              <span>Tự luận (${d.essays.length})</span>
-            </button>
-            <button class="ws-tab ${tab==='flash'?'active':''}" onclick="setTab('${sub}','flash')">
-              <svg class="ico" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 15h10"/></svg>
-              <span>Flashcards (${d.flashcards.length})</span>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+            <button class="btn-retry" onclick="resetWholeSubject('${sub}')" title="Xóa toàn bộ bài làm của môn này">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+              <span>Làm lại toàn bộ môn${subDone ? ` (${subDone})` : ''}</span>
             </button>
           </div>
         </div>
 
-        <!-- Subject-Specific Interactive Visual Animation Module -->
+        <div class="ws-tabs">
+          <button class="ws-tab ${tab==='mcq'?'active':''}" onclick="setTab('${sub}','mcq')">
+            <svg class="ico" viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            <span>Trắc nghiệm (${d.mcqs.length})</span>
+          </button>
+          <button class="ws-tab ${tab==='tf'?'active':''}" onclick="setTab('${sub}','tf')">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            <span>Đúng / Sai (${d.tf.length})</span>
+          </button>
+          <button class="ws-tab ${tab==='essay'?'active':''}" onclick="setTab('${sub}','essay')">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            <span>Hệ thống kiến thức (${d.essays.length})</span>
+          </button>
+          <button class="ws-tab ${tab==='flash'?'active':''}" onclick="setTab('${sub}','flash')">
+            <svg class="ico" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 15h10"/></svg>
+            <span>Flashcards (${d.flashcards.length})</span>
+          </button>
+        </div>
+
         <div id="topic-studio" style="margin-top:16px"></div>
       </div>
 
@@ -1743,9 +3638,6 @@ function renderSub(el, sub) {
   else renderFlash(body, sub);
 }
 
-// --- TOPIC STUDIO 1: PHYSICS OSCILLOSCOPE & STANDING WAVE LAB ---
-// --- TOPIC STUDIO 2: HISTORY CHRONOLOGICAL TIMELINE & SEA COLONIAL ATLAS ---
-// --- TOPIC STUDIO 3: TECHNOLOGY CAD/CNC MACHINING & GEAR LAB ---
 const HIST_ERAS = [
   { year: '25/10/1917', title: 'Cách mạng tháng Mười Nga', detail: 'Đại hội Xô viết toàn Nga lần II thành lập Chính quyền Xô viết do Lê-nin đứng đầu, ban hành Sắc lệnh Hòa bình & Sắc lệnh Ruộng đất.' },
   { year: '30/12/1922', title: 'Thành lập Liên Xô', detail: 'Liên bang CHXHCN Xô viết thành lập với 4 nước cộng hòa đầu tiên (Nga, U-crai-na, Bê-lô-rút-xi-a, Ngoại Cáp-ca-dơ); Hiến pháp 1924 hoàn thiện.' },
@@ -1770,7 +3662,7 @@ function mountTopicStudio(sub) {
     host.innerHTML = `
       <div class="sim-box">
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
-          <span style="font-size:11px;font-weight:800;color:#fda4af;letter-spacing:.08em">MÔ PHỎNG DAO ĐỘNG & SÓNG TRỰC QUAN (LIVE OSCILLOSCOPE)</span>
+          <span style="font-size:11px;font-weight:800;color:#fda4af;letter-spacing:.08em">MÔ PHỎNG DAO ĐỘNG &amp; SÓNG TRỰC QUAN (LIVE OSCILLOSCOPE)</span>
           <span id="phys-readout" style="font-family:monospace;font-size:11px;color:#38bdf8">f = 1.2 Hz · T = 0.83 s · ω = 7.54 rad/s</span>
         </div>
         <canvas id="phys-canvas" class="sim-canvas"></canvas>
@@ -1793,7 +3685,7 @@ function mountTopicStudio(sub) {
     const reg = SEA_REGIONS[st.histRegion];
     host.innerHTML = `
       <div class="sim-box" style="border-color:rgba(245,158,11,.28)">
-        <div style="font-size:11px;font-weight:800;color:#fcd34d;letter-spacing:.08em">TRỤC BIÊN NIÊN SỬ & BẢN ĐỒ THUỘC ĐỊA ĐÔNG NAM Á</div>
+        <div style="font-size:11px;font-weight:800;color:#fcd34d;letter-spacing:.08em">TRỤC BIÊN NIÊN SỬ &amp; BẢN ĐỒ THUỘC ĐỊA ĐÔNG NAM Á</div>
         <div class="hist-timeline">
           ${HIST_ERAS.map((e, i) => `
             <button class="tl-node ${st.histEra===i?'active':''}" onclick="st.histEra=${i};mountTopicStudio('hist')">
@@ -1809,25 +3701,29 @@ function mountTopicStudio(sub) {
         <div class="map-grid">
           <svg class="sea-svg" viewBox="0 0 420 220">
             <text x="14" y="22" fill="#fbbf24" font-size="10" font-weight="700" letter-spacing="1">BẢN ĐỒ TƯƠNG TÁC ĐÔNG NAM Á CUỐI THẾ KỈ XIX</text>
-            <!-- Stylized Map Nodes with Pulsing Rings -->
             <g class="sea-region" onclick="st.histRegion='siam';mountTopicStudio('hist')">
+              ${st.histRegion==='siam' ? '<circle cx="120" cy="82" r="24" fill="none" stroke="#34d399" stroke-width="1.5" class="beacon-ring"/>' : ''}
               <circle cx="120" cy="82" r="24" fill="${st.histRegion==='siam'?'rgba(52,211,153,.35)':'rgba(52,211,153,.14)'}" stroke="#34d399" stroke-width="1.8"/>
               <text x="120" y="85" text-anchor="middle" fill="#ecfdf5" font-size="10" font-weight="700">XIÊM</text>
             </g>
             <g class="sea-region" onclick="st.histRegion='indochina';mountTopicStudio('hist')">
+              ${st.histRegion==='indochina' ? '<circle cx="178" cy="76" r="27" fill="none" stroke="#fbbf24" stroke-width="1.5" class="beacon-ring"/>' : ''}
               <circle cx="178" cy="76" r="27" fill="${st.histRegion==='indochina'?'rgba(245,158,11,.38)':'rgba(245,158,11,.15)'}" stroke="#fbbf24" stroke-width="1.8"/>
               <text x="178" y="79" text-anchor="middle" fill="#fef3c7" font-size="9.5" font-weight="700">ĐÔNG DƯƠNG</text>
             </g>
             <g class="sea-region" onclick="st.histRegion='philippines';mountTopicStudio('hist')">
+              ${st.histRegion==='philippines' ? '<circle cx="292" cy="85" r="24" fill="none" stroke="#fb7185" stroke-width="1.5" class="beacon-ring"/>' : ''}
               <circle cx="292" cy="85" r="24" fill="${st.histRegion==='philippines'?'rgba(244,63,94,.38)':'rgba(244,63,94,.15)'}" stroke="#fb7185" stroke-width="1.8"/>
               <text x="292" y="88" text-anchor="middle" fill="#ffe4e6" font-size="9.5" font-weight="700">PHI-LÍP-PIN</text>
             </g>
             <g class="sea-region" onclick="st.histRegion='british';mountTopicStudio('hist')">
+              ${st.histRegion==='british' ? '<circle cx="115" cy="145" r="26" fill="none" stroke="#38bdf8" stroke-width="1.5" class="beacon-ring"/>' : ''}
               <circle cx="115" cy="145" r="26" fill="${st.histRegion==='british'?'rgba(56,189,248,.38)':'rgba(56,189,248,.15)'}" stroke="#38bdf8" stroke-width="1.8"/>
               <text x="115" y="143" text-anchor="middle" fill="#e0f2fe" font-size="9" font-weight="700">MÃ LAI /</text>
               <text x="115" y="154" text-anchor="middle" fill="#e0f2fe" font-size="9" font-weight="700">MIẾN ĐIỆN</text>
             </g>
             <g class="sea-region" onclick="st.histRegion='indonesia';mountTopicStudio('hist')">
+              ${st.histRegion==='indonesia' ? '<circle cx="225" cy="175" r="30" fill="none" stroke="#c084fc" stroke-width="1.5" class="beacon-ring"/>' : ''}
               <circle cx="225" cy="175" r="30" fill="${st.histRegion==='indonesia'?'rgba(168,85,247,.38)':'rgba(168,85,247,.15)'}" stroke="#c084fc" stroke-width="1.8"/>
               <text x="225" y="178" text-anchor="middle" fill="#f3e8ff" font-size="9.5" font-weight="700">IN-ĐÔ-NÊ-XI-A</text>
             </g>
@@ -1855,7 +3751,7 @@ function mountTopicStudio(sub) {
     host.innerHTML = `
       <div class="sim-box" style="border-color:rgba(6,182,212,.3)">
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
-          <span style="font-size:11px;font-weight:800;color:#67e8f9;letter-spacing:.08em">XƯỞNG MÔ PHỎNG GIA CÔNG CƠ KHÍ CNC & BÁNH RĂNG</span>
+          <span style="font-size:11px;font-weight:800;color:#67e8f9;letter-spacing:.08em">XƯỞNG MÔ PHỎNG GIA CÔNG CƠ KHÍ CNC &amp; BÁNH RĂNG</span>
           <span style="font-family:monospace;font-size:11px;color:#fbbf24">TỐC ĐỘ TRỤC CHÍNH: ${st.techRpm * 12} VÒNG/PHÚT</span>
         </div>
         <canvas id="tech-canvas" class="sim-canvas"></canvas>
@@ -1874,16 +3770,113 @@ function mountTopicStudio(sub) {
       </div>
     `;
     startTechCanvas();
+  } else if (sub === 'qpan') {
+    const brief = {
+      pknd: 'Phòng không nhân dân: Lấy phòng ngừa, sơ tán, phòng tránh và khắc phục hậu quả là chính; Bộ đội địa phương và dân quân tự vệ làm nòng cốt.',
+      cyber: 'An ninh mạng & Tội phạm CNC: Tội phạm công nghệ cao vi phạm pháp luật hình sự; không bấm link lạ, bảo vệ dữ liệu cá nhân và tố giác tệ nạn xã hội.',
+      env: 'An ninh môi trường: Tuân thủ Luật Bảo vệ Môi trường 2020; ngăn chặn xả thải chưa qua xử lý, rác thải nhựa, pin độc hại và ứng phó biến đổi khí hậu.'
+    };
+    host.innerHTML = `
+      <div class="sim-box" style="border-color:rgba(16,185,129,.32)">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
+          <span style="font-size:11px;font-weight:800;color:#6ee7b7;letter-spacing:.08em">TRẠM RADAR CẢNH GIỚI PHÒNG KHÔNG &amp; AN NINH TỔNG HỢP</span>
+          <span style="font-family:monospace;font-size:11px;color:#34d399">TRẠNG THÁI: TRỰC SẴN SÀNG CHIẾN ĐẤU · 360°</span>
+        </div>
+        <canvas id="qpan-canvas" class="sim-canvas"></canvas>
+        <div class="sim-controls">
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="sim-pill ${st.qpanTopic==='pknd'?'active':''}" onclick="setQpanTopic('pknd')">1. Thế trận Phòng không ND</button>
+            <button class="sim-pill ${st.qpanTopic==='cyber'?'active':''}" onclick="setQpanTopic('cyber')">2. An ninh mạng &amp; Tệ nạn XH</button>
+            <button class="sim-pill ${st.qpanTopic==='env'?'active':''}" onclick="setQpanTopic('env')">3. An ninh Môi trường</button>
+          </div>
+          <label style="color:#cbd5e1">Tốc độ quét Radar: <input class="sim-slider" type="range" min="0.5" max="3" step="0.1" value="${st.qpanSweep}" oninput="st.qpanSweep=+this.value"></label>
+        </div>
+        <div style="margin-top:10px;padding:9px 13px;border-radius:10px;background:rgba(16,185,129,.12);border-left:3px solid #34d399;font-size:12px;color:#d1fae5">
+          ${brief[st.qpanTopic]}
+        </div>
+      </div>
+    `;
+    startQpanCanvas();
   }
 }
 
-function setPhysMode(m) {
-  st.physMode = m;
-  mountTopicStudio('phys');
-}
-function setTechProc(p) {
-  st.techProc = p;
-  mountTopicStudio('tech');
+function setPhysMode(m) { st.physMode = m; mountTopicStudio('phys'); }
+function setTechProc(p) { st.techProc = p; mountTopicStudio('tech'); }
+function setQpanTopic(t) { st.qpanTopic = t; mountTopicStudio('qpan'); }
+
+function startQpanCanvas() {
+  const c = document.getElementById('qpan-canvas');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  let angle = 0;
+  const blips = [
+    { a: 0.7, d: 0.62, label: 'TRỌNG ĐIỂM PKND' },
+    { a: 2.3, d: 0.48, label: 'TRẠM QUAN SÁT' },
+    { a: 4.1, d: 0.76, label: 'KHU SƠ TÁN AN TOÀN' },
+    { a: 5.4, d: 0.55, label: 'CẢNH BÁO MỤC TIÊU' }
+  ];
+  function draw() {
+    if (!document.getElementById('qpan-canvas')) return;
+    const w = c.width = c.offsetWidth;
+    const h = c.height = c.offsetHeight;
+    ctx.clearRect(0, 0, w, h);
+    angle = (angle + 0.022 * st.qpanSweep) % (Math.PI * 2);
+
+    const cx = Math.min(130, w * 0.25), cy = h * 0.5, maxR = Math.min(82, h * 0.42);
+    // Radar concentric rings
+    ctx.strokeStyle = 'rgba(16,185,129,0.28)';
+    ctx.lineWidth = 1;
+    for (let r = 1; r <= 3; r++) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, (maxR / 3) * r, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.moveTo(cx - maxR, cy); ctx.lineTo(cx + maxR, cy);
+    ctx.moveTo(cx, cy - maxR); ctx.lineTo(cx, cy + maxR);
+    ctx.stroke();
+
+    // Radar sweep sector
+    const grad = ctx.createRadialGradient(cx, cy, 2, cx, cy, maxR);
+    grad.addColorStop(0, 'rgba(16,185,129,0.45)');
+    grad.addColorStop(1, 'rgba(16,185,129,0.03)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, maxR, angle - 0.55, angle);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = '#34d399';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + Math.cos(angle) * maxR, cy + Math.sin(angle) * maxR);
+    ctx.stroke();
+
+    // Blips & status HUD on right
+    const hudX = Math.max(cx + maxR + 28, w * 0.48);
+    ctx.font = 'bold 11px monospace';
+    blips.forEach((b, idx) => {
+      const bx = cx + Math.cos(b.a) * maxR * b.d;
+      const by = cy + Math.sin(b.a) * maxR * b.d;
+      let diff = (angle - b.a + Math.PI * 2) % (Math.PI * 2);
+      const glow = diff < 0.8 ? 1 - diff / 0.8 : 0.25;
+      ctx.fillStyle = `rgba(52,211,153,${glow})`;
+      ctx.beginPath(); ctx.arc(bx, by, 4 + glow * 2.5, 0, Math.PI * 2); ctx.fill();
+
+      if (hudX + 160 < w) {
+        const rowY = 34 + idx * 36;
+        ctx.fillStyle = 'rgba(16,185,129,0.12)';
+        ctx.fillRect(hudX, rowY - 14, w - hudX - 18, 26);
+        ctx.fillStyle = glow > 0.5 ? '#6ee7b7' : '#9ca3af';
+        ctx.fillText(`● ${b.label}`, hudX + 10, rowY + 3);
+      }
+    });
+
+    activeRaf = requestAnimationFrame(draw);
+  }
+  draw();
 }
 
 function startPhysCanvas() {
@@ -1903,27 +3896,23 @@ function startPhysCanvas() {
     const rd = document.getElementById('phys-readout');
     if (rd) rd.textContent = `f = ${st.physFreq.toFixed(1)} Hz · T = ${(1/st.physFreq).toFixed(2)} s · ω = ${omega.toFixed(2)} rad/s · A = ${A} mm`;
 
-    // Center axis
     ctx.strokeStyle = 'rgba(255,255,255,0.12)';
     ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(0, h/2); ctx.lineTo(w, h/2); ctx.stroke();
 
     if (st.physMode === 'wave') {
       const cx = Math.min(95, w * 0.18), cy = h / 2;
-      // Reference Circle
       ctx.strokeStyle = 'rgba(56,189,248,0.45)';
       ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.arc(cx, cy, A, 0, Math.PI * 2); ctx.stroke();
 
       const px = cx + Math.cos(phase) * A;
       const py = cy - Math.sin(phase) * A;
-      // Radius vector
       ctx.strokeStyle = '#38bdf8';
       ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(px, py); ctx.stroke();
       ctx.fillStyle = '#38bdf8';
       ctx.beginPath(); ctx.arc(px, py, 4.5, 0, Math.PI * 2); ctx.fill();
 
-      // Travelling sine wave from circle projection
       const startX = cx + A + 26;
       ctx.strokeStyle = 'rgba(244,63,94,0.55)';
       ctx.setLineDash([4, 4]);
@@ -1945,7 +3934,6 @@ function startPhysCanvas() {
       const startX = 32, endX = w - 32, L = endX - startX;
       const k = st.physMode === 'stand2' ? 3 : 2.5;
       const env = Math.cos(phase * 1.4);
-      // Upper & lower standing wave envelope
       for (const sgn of [1, -1]) {
         ctx.strokeStyle = sgn === 1 ? '#f43f5e' : '#38bdf8';
         ctx.lineWidth = 2.3;
@@ -1957,7 +3945,6 @@ function startPhysCanvas() {
         }
         ctx.stroke();
       }
-      // Nodes
       ctx.fillStyle = '#fbbf24';
       const nodes = st.physMode === 'stand2' ? [0, 1/3, 2/3, 1] : [0, 0.4, 0.8];
       nodes.forEach(r => {
@@ -2002,15 +3989,12 @@ function startTechCanvas() {
     const spd = st.techRpm * 0.0007;
     ang += spd;
 
-    // Meshed gears on left
     const gx = Math.min(115, w * 0.22), gy = h * 0.5;
     drawGear(gx - 28, gy - 14, 28, 12, ang, '#22d3ee');
     drawGear(gx + 24, gy + 16, 20, 9, -ang * (12/9) + 0.2, '#38bdf8');
 
-    // Machining Process on right
     const mx = w * 0.62, my = h * 0.5;
     if (st.techProc === 'lathe') {
-      // Rotating stepped shaft + sliding cutter
       const cutX = mx - 40 + Math.sin(ang * 2) * 38;
       ctx.fillStyle = 'rgba(34,211,238,0.22)';
       ctx.strokeStyle = '#22d3ee';
@@ -2019,10 +4003,8 @@ function startTechCanvas() {
       ctx.strokeRect(mx - 85, my - 26, 75, 52);
       ctx.fillRect(mx - 10, my - 16, 85, 32);
       ctx.strokeRect(mx - 10, my - 16, 85, 32);
-      // Spin lines
       const stripe = ((ang * 40) % 24) - 12;
       ctx.beginPath(); ctx.moveTo(mx - 85, my + stripe); ctx.lineTo(mx + 75, my + stripe); ctx.stroke();
-      // Tool bit
       ctx.fillStyle = '#f59e0b';
       ctx.beginPath(); ctx.moveTo(cutX, my + 16); ctx.lineTo(cutX - 10, my + 48); ctx.lineTo(cutX + 12, my + 48); ctx.closePath(); ctx.fill();
       if (Math.random() < 0.55) sparks.push({ x: cutX, y: my + 16, vx: (Math.random()-0.5)*3, vy: Math.random()*2.5+0.5, life: 22 });
@@ -2045,7 +4027,6 @@ function startTechCanvas() {
       ctx.beginPath(); ctx.moveTo(mx, drillY - 26); ctx.lineTo(mx, drillY + 26); ctx.stroke();
       if (Math.random() < 0.45) sparks.push({ x: mx, y: my + 12, vx: (Math.random()-0.5)*3, vy: -Math.random()*2.2, life: 18 });
     } else {
-      // Casting mold & molten fill
       const fillH = ((Math.sin(ang * 1.5) + 1) * 0.5) * 36 + 6;
       ctx.strokeStyle = '#67e8f9';
       ctx.strokeRect(mx - 50, my - 22, 100, 56);
@@ -2074,7 +4055,6 @@ function setTab(sub, t) {
     void body.offsetWidth;
     body.classList.add('anim-in');
   }
-  document.querySelectorAll('.ws-tab').forEach(b => b.classList.remove('active'));
   renderSub(document.getElementById('app-main'), sub);
 }
 
@@ -2087,6 +4067,7 @@ function renderMcq(el, sub) {
   let right = 0;
   Object.entries(st.ans[sub]).forEach(([k, v]) => { if (list[k].a === v) right++; });
   const kw = st.qFilter.trim().toLowerCase();
+  const isFinished = done === list.length;
 
   el.innerHTML = `
     <div class="mcq-layout">
@@ -2113,10 +4094,25 @@ function renderMcq(el, sub) {
               <p style="margin-top:4px">${q.e}</p>
             </div>
           ` : ''}
+          ${isFinished ? `
+            <div class="complete-card anim-pop">
+              <div>
+                <div style="font-size:11px;font-weight:800;color:#34d399;letter-spacing:.08em">HOÀN THÀNH 100% TRẮC NGHIỆM ${SUBJECT_DATA[sub].name.toUpperCase()}</div>
+                <div style="font-size:15px;font-weight:800;margin-top:2px">Kết quả: ${right}/${list.length} câu đúng (${Math.round(right/list.length*100)}%)</div>
+              </div>
+              <button class="btn-retry" onclick="resetSub('${sub}')">
+                <svg class="ico" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                <span>Làm lại tất cả trắc nghiệm</span>
+              </button>
+            </div>
+          ` : ''}
         </div>
-        <div style="display:flex;justify-content:space-between;gap:8px;margin-top:20px;padding-top:14px;border-top:1px solid var(--line)">
+        <div style="display:flex;justify-content:space-between;gap:8px;margin-top:20px;padding-top:14px;border-top:1px solid var(--line);flex-wrap:wrap">
           <button class="ws-tab" onclick="moveIdx('${sub}',-1)" ${idx===0?'disabled':''}>← Trước</button>
-          <button class="ws-tab" onclick="resetSub('${sub}')">Làm lại</button>
+          <button class="btn-retry" onclick="resetSub('${sub}')">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+            <span>Làm lại bài</span>
+          </button>
           <button class="ws-tab active" onclick="moveIdx('${sub}',1)" ${idx===list.length-1?'disabled':''}>Tiếp theo →</button>
         </div>
       </div>
@@ -2147,7 +4143,13 @@ function filterPalette(sub, val) {
 }
 
 function pickAns(sub, i, opt) {
+  const wasDone = Object.keys(st.ans[sub]).length;
   st.ans[sub][i] = opt;
+  const nowDone = Object.keys(st.ans[sub]).length;
+  updateCurrentSessionProgress();
+  if (nowDone === SUBJECT_DATA[sub].mcqs.length && wasDone < nowDone) {
+    launchConfetti();
+  }
   renderMcq(document.getElementById('sub-body'), sub);
 }
 function setIdx(sub, i) {
@@ -2162,13 +4164,42 @@ function moveIdx(sub, d) {
 function resetSub(sub) {
   st.ans[sub] = {};
   st.idx[sub] = 0;
-  toast('Đã đặt lại tiến độ môn ' + SUBJECT_DATA[sub].name);
-  renderMcq(document.getElementById('sub-body'), sub);
+  toast('Đã đặt lại toàn bộ trắc nghiệm môn ' + SUBJECT_DATA[sub].name);
+  renderSub(document.getElementById('app-main'), sub);
 }
 
 function renderTf(el, sub) {
   const groups = SUBJECT_DATA[sub].tf;
-  el.innerHTML = groups.map((g, gi) => `
+  let totalItems = 0, answeredItems = 0, rightItems = 0;
+  groups.forEach((g, gi) => g.items.forEach((it, si) => {
+    totalItems++;
+    const v = st.tf[sub][`${gi}-${si}`];
+    if (v !== undefined) {
+      answeredItems++;
+      if (v === it.a) rightItems++;
+    }
+  }));
+
+  el.innerHTML = `
+    <div class="panel theme-${sub}" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px">
+      <div style="font-size:13px">
+        <strong>Tiến độ Đúng / Sai:</strong> Đã chọn <strong style="color:#fff">${answeredItems}/${totalItems}</strong> ý · Chính xác <strong style="color:#34d399">${rightItems}</strong> ý
+      </div>
+      <button class="btn-retry" onclick="resetTf('${sub}')">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+        <span>Làm lại toàn bộ Đúng / Sai</span>
+      </button>
+    </div>
+    ${answeredItems === totalItems && totalItems > 0 ? `
+      <div class="complete-card anim-pop" style="margin-bottom:16px">
+        <div>
+          <div style="font-size:11px;font-weight:800;color:#34d399;letter-spacing:.08em">HOÀN THÀNH 100% PHẦN ĐÚNG / SAI</div>
+          <div style="font-size:15px;font-weight:800;margin-top:2px">Kết quả: ${rightItems}/${totalItems} mệnh đề đúng (${Math.round(rightItems/totalItems*100)}%)</div>
+        </div>
+        <button class="btn-retry" onclick="resetTf('${sub}')">Làm lại tất cả Đúng / Sai</button>
+      </div>
+    ` : ''}
+  ` + groups.map((g, gi) => `
     <div class="panel theme-${sub}">
       <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:8px">
         <strong style="font-size:15px">${g.title}</strong>
@@ -2194,8 +4225,19 @@ function renderTf(el, sub) {
 }
 
 function pickTf(sub, k, v) {
+  const before = Object.keys(st.tf[sub]).length;
   st.tf[sub][k] = v;
+  updateCurrentSessionProgress();
+  const total = SUBJECT_DATA[sub].tf.reduce((acc, g) => acc + g.items.length, 0);
+  const after = Object.keys(st.tf[sub]).length;
+  if (after === total && before < after) launchConfetti();
   renderTf(document.getElementById('sub-body'), sub);
+}
+
+function resetTf(sub) {
+  st.tf[sub] = {};
+  toast('Đã đặt lại phần Đúng / Sai môn ' + SUBJECT_DATA[sub].name);
+  renderSub(document.getElementById('app-main'), sub);
 }
 
 function renderEssay(el, sub) {
@@ -2250,11 +4292,71 @@ function stepFlash(sub, d) {
   renderFlash(document.getElementById('sub-body'), sub);
 }
 
-// === ADMIN & STUDENT TELEMETRY LOGS ===
+// === ADMIN & MULTI-STORE TELEMETRY CONSOLE ===
+function saveGoogleClientId() {
+  const inp = document.getElementById('inp-gclient');
+  if (!inp) return;
+  const val = inp.value.trim();
+  try {
+    if (val) localStorage.setItem('11a5_google_client_id', val);
+    else localStorage.removeItem('11a5_google_client_id');
+  } catch {}
+  toast(val ? 'Đã lưu Google OAuth Client ID thành công!' : 'Đã xóa Google Client ID');
+  renderAdmin(document.getElementById('app-main'));
+}
+
+function saveWebhookUrl() {
+  const inp = document.getElementById('inp-webhook');
+  if (!inp) return;
+  const val = inp.value.trim();
+  try {
+    if (val) localStorage.setItem('11a5_log_webhook_url', val);
+    else localStorage.removeItem('11a5_log_webhook_url');
+  } catch {}
+  toast(val ? 'Đã lưu Webhook đồng bộ Log tự động!' : 'Đã xóa Webhook URL');
+  renderAdmin(document.getElementById('app-main'));
+}
+
+async function testWriteLog() {
+  await recordLoginSession({
+    name: `${user.name} (Test Log)`,
+    email: user.email,
+    role: 'student',
+    tag: 'TEST LOG'
+  }, 'Kiểm tra hệ thống');
+  toast('Đã ghi thử 1 bản ghi thiết bị mới vào bộ nhớ đa lớp!');
+  renderAdmin(document.getElementById('app-main'));
+}
+
+function importLogsFile(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async e => {
+    try {
+      const imported = JSON.parse(e.target.result);
+      if (!Array.isArray(imported)) throw new Error('Invalid');
+      const current = getLogsSync();
+      const map = new Map();
+      [...imported, ...current].forEach(item => { if (item && item.id) map.set(item.id, item); });
+      const merged = Array.from(map.values()).sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 300);
+      await persistLogsToAllStores(merged);
+      toast(`Đã nhập & gộp ${imported.length} bản ghi log!`);
+      renderAdmin(document.getElementById('app-main'));
+    } catch {
+      toast('File JSON không hợp lệ.');
+    }
+  };
+  reader.readAsText(file);
+}
+
 function renderAdmin(el) {
   if (!user || user.role === 'student') { goSub('home'); return; }
-  const logs = JSON.parse(localStorage.getItem('11a5_student_logs') || '[]');
+  const allLogs = getLogsSync();
+  const logs = st.logFilter === 'student' ? allLogs.filter(x => !x.role || x.role === 'student') : allLogs;
   const isDev = user.role === 'dev';
+  const savedClientId = getGoogleClientId();
+  const savedWebhook = getWebhookUrl();
 
   el.innerHTML = `
     <div class="anim-in">
@@ -2263,11 +4365,21 @@ function renderAdmin(el) {
           <div style="font-size:11px;font-weight:800;color:${isDev ? '#c084fc' : '#fbbf24'};letter-spacing:.1em">
             ${isDev ? 'DEV SUPREME ROOT · QUYỀN TỐI CAO NHẤT' : 'GIÁO VIÊN QUẢN LÝ LỚP 11A5'}
           </div>
-          <h1 style="font-size:24px;font-weight:900;margin:4px 0">Nhật ký Thiết bị & Thời gian Học sinh Đăng nhập</h1>
-          <p style="font-size:12px;color:var(--muted)">Tự động lưu thiết bị, hệ điều hành, trình duyệt, độ phân giải, múi giờ và thời gian đăng nhập của học sinh.</p>
+          <h1 style="font-size:24px;font-weight:900;margin:4px 0">Nhật ký Thiết bị &amp; Thời gian Đăng nhập (Đã Fix Đa Lớp)</h1>
+          <p style="font-size:12px;color:var(--muted)">
+            Bộ nhớ lưu trữ:
+            <strong style="color:${storageHealth.local ? '#34d399' : '#fb7185'}">LocalStorage (${storageHealth.local ? 'OK' : 'Khóa'})</strong> ·
+            <strong style="color:${storageHealth.idb ? '#34d399' : '#fb7185'}">IndexedDB (${storageHealth.idb ? 'OK' : 'Khóa'})</strong> ·
+            <strong style="color:#38bdf8">Session Fallback (OK)</strong>
+          </p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button class="btn-key" onclick="downloadLogs()">Xuất JSON (${logs.length})</button>
+          <button class="ws-tab" onclick="testWriteLog()">+ Ghi thử Log ngay</button>
+          <button class="btn-key" onclick="downloadLogs()">Xuất JSON (${allLogs.length})</button>
+          <label class="ws-tab" style="cursor:pointer">
+            Nhập JSON
+            <input type="file" accept=".json" style="display:none" onchange="importLogsFile(this)">
+          </label>
           ${isDev ? `
             <button class="btn-exit" onclick="handleClearLogs()">
               ${confirmClearLogs ? 'Bấm lần nữa để XÁC NHẬN XÓA' : 'Xóa toàn bộ Log (Dev)'}
@@ -2276,27 +4388,64 @@ function renderAdmin(el) {
         </div>
       </div>
 
-      <div class="panel stagger-2" style="overflow-x:auto">
+      ${isDev ? `
+        <div class="panel stagger-2" style="border-color:rgba(168,85,247,.32);display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px">
+          <div>
+            <div style="font-size:11px;font-weight:800;color:#c084fc;letter-spacing:.08em">1. CẤU HÌNH GOOGLE SIGN-IN (OAUTH 2.0)</div>
+            <p style="font-size:12px;color:var(--muted);margin:6px 0 10px">
+              Dán <strong>Google Web Client ID</strong> để kích hoạt nút <em>"Continue with Google"</em>:
+            </p>
+            <div style="display:flex;gap:8px">
+              <input id="inp-gclient" class="search-inp" style="margin-top:0;flex:1" placeholder="xxxx.apps.googleusercontent.com" value="${savedClientId.replace(/"/g,'&quot;')}">
+              <button class="btn-key" style="padding:10px 14px" onclick="saveGoogleClientId()">Lưu</button>
+            </div>
+          </div>
+          <div>
+            <div style="font-size:11px;font-weight:800;color:#38bdf8;letter-spacing:.08em">2. ĐỒNG BỘ LOG TỪ XA (GOOGLE SHEETS / WEBHOOK)</div>
+            <p style="font-size:12px;color:var(--muted);margin:6px 0 10px">
+              Dán URL Google Apps Script / Webhook để nhận log từ thiết bị khác tự động:
+            </p>
+            <div style="display:flex;gap:8px">
+              <input id="inp-webhook" class="search-inp" style="margin-top:0;flex:1" placeholder="https://script.google.com/macros/s/..." value="${savedWebhook.replace(/"/g,'&quot;')}">
+              <button class="btn-key" style="padding:10px 14px" onclick="saveWebhookUrl()">Lưu</button>
+            </div>
+          </div>
+        </div>
+      ` : ''}
+
+      <div class="panel stagger-3" style="overflow-x:auto">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px">
+          <strong style="font-size:14px">Danh sách phiên truy cập (${logs.length} bản ghi)</strong>
+          <div style="display:flex;gap:6px">
+            <button class="sim-pill ${st.logFilter==='all'?'active':''}" onclick="st.logFilter='all';renderAdmin(document.getElementById('app-main'))">Tất cả phiên (${allLogs.length})</button>
+            <button class="sim-pill ${st.logFilter==='student'?'active':''}" onclick="st.logFilter='student';renderAdmin(document.getElementById('app-main'))">Chỉ Học sinh</button>
+          </div>
+        </div>
+
         ${logs.length === 0 ? `
           <div style="padding:36px;text-align:center;color:var(--muted);font-size:13px">
-            Chưa có lượt đăng nhập học sinh nào được ghi nhận. Hãy đăng xuất và thử đăng nhập bằng tài khoản <strong>1. Học sinh</strong>.
+            Chưa có bản ghi nào trong bộ lọc hiện tại. Bấm <strong>"+ Ghi thử Log ngay"</strong> ở trên hoặc đăng nhập bằng tài khoản Học sinh để kiểm tra.
           </div>
         ` : `
           <table class="log-table">
             <thead>
               <tr>
-                <th>Mã</th><th>Học sinh</th><th>Thời gian đăng nhập</th><th>Thiết bị & HĐH</th><th>Trình duyệt</th><th>Màn hình / Múi giờ</th>
+                <th>Mã</th><th>Tài khoản / Vai trò</th><th>Thời gian đăng nhập</th><th>Thiết bị &amp; HĐH</th><th>Trình duyệt</th><th>Màn hình / Tiến độ</th>
               </tr>
             </thead>
             <tbody>
               ${logs.map(l => `
                 <tr>
                   <td style="font-family:monospace;color:#fcd34d">${l.id}</td>
-                  <td><strong>${l.name}</strong><div style="font-size:11px;color:var(--muted)">${l.email}</div></td>
+                  <td>
+                    <strong>${l.name}</strong>
+                    <span style="margin-left:5px;font-size:10px;padding:1px 6px;border-radius:5px;background:rgba(255,255,255,.1)">${l.roleTag || 'HỌC SINH'}</span>
+                    <div style="font-size:11px;color:var(--muted)">${l.email} · ${l.method || 'Email'}</div>
+                  </td>
                   <td style="color:#6ee7b7;font-weight:700">${l.time}</td>
-                  <td>${l.device} · ${l.os}<div style="font-size:11px;color:var(--muted)">CPU: ${l.cores}</div></td>
+                  <td>${l.device} · ${l.os}<div style="font-size:11px;color:var(--muted)">${l.touch || ''} · CPU: ${l.cores}</div></td>
                   <td>${l.browser}</td>
-                  <td>${l.screen} (VP: ${l.viewport})<div style="font-size:11px;color:var(--muted)">${l.tz} · ${l.lang}</div></td>
+                  <td>${l.screen} (VP: ${l.viewport})<div style="font-size:11px;color:#38bdf8">${l.progress || '0 ý'} · ${l.tz}</div></td>
                 </tr>
               `).join('')}
             </tbody>
@@ -2308,15 +4457,15 @@ function renderAdmin(el) {
 }
 
 function downloadLogs() {
-  const data = localStorage.getItem('11a5_student_logs') || '[]';
+  const data = JSON.stringify(getLogsSync(), null, 2);
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
-  a.download = 'log-hoc-sinh-11a5.json';
+  a.download = `log-11a5-${new Date().toISOString().slice(0,10)}.json`;
   a.click();
   toast('Đã tải xuống file log JSON');
 }
 
-function handleClearLogs() {
+async function handleClearLogs() {
   if (!user || user.role !== 'dev') return;
   if (!confirmClearLogs) {
     confirmClearLogs = true;
@@ -2325,8 +4474,8 @@ function handleClearLogs() {
     return;
   }
   confirmClearLogs = false;
-  localStorage.removeItem('11a5_student_logs');
-  toast('Đã xóa toàn bộ nhật ký đăng nhập');
+  await persistLogsToAllStores([]);
+  toast('Đã xóa toàn bộ nhật ký đăng nhập trên tất cả bộ nhớ');
   renderAdmin(document.getElementById('app-main'));
 }
 
@@ -2340,7 +4489,7 @@ function closeKeys() {
   document.getElementById('key-modal').classList.add('hidden');
 }
 function renderKeys(sub) {
-  ['phys', 'hist', 'tech'].forEach(k => document.getElementById('ktab-' + k).classList.toggle('active', k === sub));
+  ['phys', 'hist', 'tech', 'qpan'].forEach(k => document.getElementById('ktab-' + k).classList.toggle('active', k === sub));
   const list = SUBJECT_DATA[sub].mcqs;
   document.getElementById('key-grid').innerHTML = list.map((it, i) => `
     <div style="padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid var(--line);display:flex;justify-content:space-between;font-size:12px">
@@ -2360,6 +4509,8 @@ document.addEventListener('keydown', e => {
   else if ('abcdABCD'.includes(e.key)) pickAns(curSub, st.idx[curSub], 'ABCD'.indexOf(e.key.toUpperCase()));
 });
 
+// Hydrate logs across LocalStorage + IndexedDB + window.name immediately on startup
+syncLogsFromAllStores();
 setRole('student');
 </script>
 </body>
